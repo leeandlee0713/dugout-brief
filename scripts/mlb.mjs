@@ -34,10 +34,14 @@ export async function updateMLB({ prevMeta, careers, forceCareers }) {
   const hSab = saber(hsab), pSab = saber(psab);
   const H = combine(hs.stats[0]?.splits || []), Pi = combine(ps.stats[0]?.splits || []);
   const ids = [...new Set([...H, ...Pi].map(x => x.id))];
-  const age = {};
+  const age = {}, bio = {};
   for (let i = 0; i < ids.length; i += 150) {
     const r = await getJSON(`${SA}/people?personIds=${ids.slice(i, i + 150).join(",")}`);
-    for (const p of r.people) age[p.id] = p.currentAge;
+    for (const p of r.people) {
+      age[p.id] = p.currentAge;
+      const cm = String(p.height || "").match(/(\d+)' ?(\d+)/);
+      bio[p.id] = { bats: p.batSide?.code || "", throws: p.pitchHand?.code || "", hcm: cm ? Math.round((+cm[1] * 12 + +cm[2]) * 2.54) : null, kg: p.weight ? Math.round(p.weight * 0.4536) : null };
+    }
   }
   const topPerTeam = (arr, key, n) => {
     const g = {};
@@ -53,6 +57,13 @@ export async function updateMLB({ prevMeta, careers, forceCareers }) {
   const pitLines = pitSel.map(x => { const s = x.stat, sb = pSab[x.id] || {};
     return [x.name, AB[x.teamId], age[x.id] ?? "", s.gamesPlayed, s.gamesStarted, s.inningsPitched, s.wins, s.losses, s.saves, s.holds,
       s.era, s.whip, s.strikeOuts, (sb.fip ?? 0).toFixed(2), (sb.war ?? 0).toFixed(1)].join("|"); });
+
+  // 유사 선수 계산용 확장 기록(볼넷·삼진·장타·땅볼/뜬공·투타·체격)
+  const ext = { h: {}, p: {} };
+  for (const x of hitSel) { const s = x.stat;
+    ext.h[x.name + "|" + AB[x.teamId]] = { ...bio[x.id], AB: s.atBats, H: s.hits, "2B": s.doubles, "3B": s.triples, BB: s.baseOnBalls, SO: s.strikeOuts, HBP: s.hitByPitch, SF: s.sacFlies, CS: s.caughtStealing, GO: s.groundOuts, AO: s.airOuts, OBP: +s.obp, SLG: +s.slg }; }
+  for (const x of pitSel) { const s = x.stat;
+    ext.p[x.name + "|" + AB[x.teamId]] = { ...bio[x.id], TBF: s.battersFaced, H: s.hits, HR: s.homeRuns, BB: s.baseOnBalls, HBP: s.hitByPitch, SO: s.strikeOuts, GO: s.groundOuts, AO: s.airOuts }; }
 
   // standings (regular season)
   const stj = await getJSON(`${SA}/standings?leagueId=103,104&season=${SEASON}`);
@@ -129,5 +140,5 @@ export async function updateMLB({ prevMeta, careers, forceCareers }) {
     }
   }
   log("MLB careers", careerCount);
-  return { hitLines, pitLines, mlbTeams, windows, post, careersUpdated: careerCount > 0 };
+  return { hitLines, pitLines, ext, mlbTeams, windows, post, careersUpdated: careerCount > 0 };
 }

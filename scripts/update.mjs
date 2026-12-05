@@ -53,7 +53,7 @@ await step("profiles", async () => {
 await step("mlb", async () => {
   const careers = readJSON(D("careers_mlb.json"), {});
   const m = await updateMLB({ prevMeta: meta, careers, forceCareers: !fs.existsSync(D("careers_mlb.json")) });
-  w("mlb_hit.txt", lines(m.hitLines)); w("mlb_pit.txt", lines(m.pitLines));
+  w("mlb_hit.txt", lines(m.hitLines)); w("mlb_pit.txt", lines(m.pitLines)); w("mlb_ext.json", JSON.stringify(m.ext));
   if (m.careersUpdated) w("careers_mlb.json", JSON.stringify(careers));
   meta.mlbTeams = m.mlbTeams; meta.windows = m.windows; meta.mlbPost = m.post;
   status.ok.mlb = `${m.hitLines.length} hitters, ${m.pitLines.length} pitchers, post ${m.post.length}`;
