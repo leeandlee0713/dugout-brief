@@ -150,6 +150,7 @@ async function kboPostseason(season) {
             Accept: "application/json, text/javascript, */*; q=0.01", Origin: KB, Referer: KB + "/Schedule/Schedule.aspx" },
           body: `leId=1&srIdList=${sr}&seasonId=${season}&gameMonth=${m}&teamId=`,
         });
+        if (!/^\s*\{/.test(text)) throw new Error("non-JSON: " + strip(text).slice(0, 120));
         const j = JSON.parse(text);
         for (const row of j.rows || []) {
           const play = row.row.find(c => c.Class === "play");
@@ -160,7 +161,26 @@ async function kboPostseason(season) {
         }
       } catch (e) { log("kbo post", sr, m, e.message); }
     }
-    if (!games.length) continue;
+    if (!games.length) {
+      // fallback: team pitching record filtered by series (W/L per team) via postback in a fresh session
+      try {
+        const req = makeSession();
+        const url = KB + "/Record/Team/Pitcher/Basic1.aspx";
+        const f = formState(await req(url));
+        f[P + "ddlSeason$ddlSeason"] = String(season);
+        f[P + "ddlSeries$ddlSeries"] = sr;
+        f.__EVENTTARGET = P + "ddlSeries$ddlSeries";
+        f.__EVENTARGUMENT = "";
+        const html = await req(url, f);
+        const rows = parseTable(html).rows.filter(r => NAME2CODE[r["팀명"]]);
+        const sel = (html.match(/ddlSeries[\s\S]*?<option[^>]*selected[^>]*value="(\d+)"/) || html.match(/ddlSeries[\s\S]*?<option[^>]*value="(\d+)"[^>]*selected/))?.[1];
+        if (rows.length === 2 && (!sel || sel === sr)) {
+          const [x, y] = rows.sort((a, b) => num(b.W) - num(a.W));
+          out.push({ round: name, a: NAME2CODE[x["팀명"]], aw: num(x.W), b: NAME2CODE[y["팀명"]], bw: num(y.W), games: num(x.G) });
+        } else log("kbo post fallback", sr, "rows", rows.length, "sel", sel);
+      } catch (e) { log("kbo post fallback", sr, e.message); }
+      continue;
+    }
     const teams = [...new Set(games.flatMap(g => [g.away, g.home]))];
     const wins = Object.fromEntries(teams.map(t => [t, 0]));
     for (const g of games) { if (g.as > g.hs) wins[g.away]++; else if (g.hs > g.as) wins[g.home]++; }
