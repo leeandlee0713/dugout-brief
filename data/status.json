@@ -1,12 +1,13 @@
 {
- "checked": "2026-12-05T11:38+09:00",
+ "checked": "2026-12-05T12:15+09:00",
  "season": 2026,
  "ok": {
-  "kbo": "236 hitters, 229 pitchers",
-  "mlb": "420 hitters, 330 pitchers",
-  "news": "kbo_today:40 kbo_week:40 mlb_today:40 mlb_week:40"
+  "kbo": "236 hitters, 229 pitchers, post 0 (269s)",
+  "mlb": "420 hitters, 330 pitchers, post 11 (9s)",
+  "npb": "335 hitters, 307 pitchers (192s)",
+  "hs": "1257 hitters, 649 pitchers, 103 schools (795s)",
+  "news": "kbo_today:30 kbo_week:40 kbo_latest:20 mlb_today:30 mlb_week:40 mlb_latest:20 (13s)"
  },
  "errors": {},
- "changed": true,
- "hash": "2204139b8f"
+ "changed": true
 }
