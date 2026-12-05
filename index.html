@@ -1940,7 +1940,7 @@ const cell = (p,key) => p
 return `
 <section class="card section">
 <div class="card-title">
-<h2>현시점 ${mode === "all" ? "포지션별" : "리그 유망주"} 올스타</h2>
+<h2>${l === "hs" ? "올스타 1군 · 2군 · 3군" : `현시점 ${mode === "all" ? "포지션별" : "리그 유망주"} 올스타`}</h2>
 <span class="pill">${warLabel(l)} 기준 · 1군 → 2군 → 3군 순 선발</span>
 </div>
 ${prospects ? tabs("as-mode",[["all","포지션별 올스타"],["u24","유망주 (24세 이하)"],["u21","유망주 (21세 이하)"]],mode) : ""}
