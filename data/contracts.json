@@ -1,0 +1,100 @@
+{
+ "updated": "2026-12-05",
+ "players": {
+  "kbo-62404": {
+   "team": "SSG 랜더스",
+   "years": 8,
+   "start": null,
+   "end": null,
+   "source": "https://www.koreabaseball.com/MediaNews/News/KboPhoto/View.aspx?bdSe=559817",
+   "announced": "2026-12-03",
+   "checked": "2026-12-05"
+  },
+  "kbo-64001": {
+   "team": "KT 위즈",
+   "years": 5,
+   "start": 2024,
+   "end": 2028,
+   "source": "https://www.koreabaseball.com/MediaNews/News/KboPhoto/View.aspx?bdSe=428590",
+   "announced": "2024-01-25",
+   "checked": "2026-12-05"
+  },
+  "kbo-76715": {
+   "team": "한화 이글스",
+   "years": 8,
+   "start": 2024,
+   "end": 2031,
+   "source": "https://news.sbs.co.kr/news/endPage.do?news_id=N1007546661",
+   "announced": "2024-02-22",
+   "checked": "2026-12-05"
+  },
+  "kbo-69737": {
+   "team": "한화 이글스",
+   "years": 11,
+   "start": 2027,
+   "end": 2037,
+   "source": "https://www.yna.co.kr/view/AKR20260223018851007",
+   "announced": "2026-02-23",
+   "checked": "2026-12-05"
+  },
+  "mlb:Shohei Ohtani": {
+   "team": "LA 다저스",
+   "years": 10,
+   "start": 2024,
+   "end": 2033,
+   "source": "https://www.mlb.com/news/shohei-ohtani-contract-with-dodgers",
+   "announced": "2023-12-11",
+   "checked": "2026-12-05",
+   "salary": {
+    "amount": 70000000,
+    "currency": "USD",
+    "season": 2026,
+    "deferred": 68000000,
+    "paid": 2000000,
+    "source": "https://www.mlb.com/news/shohei-ohtani-dodgers-deal-deferrals-explained"
+   }
+  },
+  "mlb:Jung Hoo Lee": {
+   "team": "샌프란시스코 자이언츠",
+   "years": 6,
+   "start": 2024,
+   "end": 2029,
+   "source": "https://www.mlb.com/giants/press-release/sf-2024-lee-signing",
+   "announced": "2023-12-14",
+   "checked": "2026-12-05",
+   "salary": {
+    "amount": 22000000,
+    "currency": "USD",
+    "season": 2026,
+    "source": "https://www.mlb.com/giants/press-release/sf-2024-lee-signing"
+   }
+  },
+  "mlb:Aaron Judge": {
+   "team": "뉴욕 양키스",
+   "years": 9,
+   "start": 2023,
+   "end": 2031,
+   "source": "https://www.mlb.com/yankees/press-release/press-release-yankees-re-sign-outfielder-aaron-judge",
+   "announced": "2022-12-20",
+   "checked": "2026-12-05"
+  },
+  "mlb:Juan Soto": {
+   "team": "뉴욕 메츠",
+   "years": 15,
+   "start": 2025,
+   "end": 2039,
+   "source": "https://www.mlb.com/amp/press-release/press-release-mets-sign-four-time-all-star-juan-soto.html",
+   "announced": "2024-12-11",
+   "checked": "2026-12-05"
+  },
+  "mlb:Yoshinobu Yamamoto": {
+   "team": "LA 다저스",
+   "years": 12,
+   "start": 2024,
+   "end": 2035,
+   "source": "https://www.mlb.com/dodgers/press-release/dodgers-sign-three-time-pacific-league-mvp-yoshinobu-yamamoto",
+   "announced": "2023-12-27",
+   "checked": "2026-12-05"
+  }
+ }
+}

@@ -4,12 +4,13 @@ import vm from 'node:vm';
 import assert from 'node:assert/strict';
 import {fileURLToPath} from 'node:url';
 import {analyzeHS,rateGames} from './hs-analysis.mjs';
+import {parseProfile} from './profile-meta.mjs';
 const root=fileURLToPath(new URL('../',import.meta.url));
 const read=f=>fs.readFileSync(root+f,'utf8');
 const json=f=>JSON.parse(read(f));
 const html=read('index.html');
 let script=html.split('<script>')[1].split('</script>')[0];
-script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML};\n}';
+script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML,profileData,moneyText,entryText,introTitle};\n}';
 const context=vm.createContext({console,URL,Intl,setTimeout,clearTimeout,document:{addEventListener(){},querySelector(){return {addEventListener(){}}}},window:{addEventListener(){}},localStorage:{getItem(){return null}},location:{hash:''}});
 vm.runInContext(script,context);
 const a=context.app,data={};
@@ -57,8 +58,33 @@ for(const l of ['kbo','hs','mlb','npb']){
 for(const p of a.db.players){check(a.renderPlayer(p.id),p.id);assert.ok(a.oneLine(p,p.h?'h':'p').length>12,'empty intro '+p.id);if(p.league==='hs'&&p.p)assert.ok(!/세이브|홀드|>선발</.test(a.seasonCards(p,'p')),'invented HS pitching fields');}
 for(const scope of ['all','national','weekend'])for(const region of ['all',...new Set(meta.hsWeekend.map(x=>x.region))]){a.state.hsScope=scope;a.state.hsRegion=region;check(a.hsStandings(a.db.teams.hs),scope+region);}
 assert.ok(!/u21|21세 이하|80백분위/i.test(html));
-assert.equal(a.topText(80),'상위 20%');
-assert.equal(a.topText(0),'상위 100%');
+assert.equal(a.topText(96),'96점 (상위 4%)');
+assert.equal(a.topText(0),'0점 (상위 100%)');
+assert.equal(a.topText(99.9),'100점 (상위 1%)');
+assert.equal(a.moneyText('25000만원'),'2억 5천만원');
+assert.equal(a.moneyText('1300000달러'),'130만 달러');
+assert.equal(a.moneyText('5500만원'),'5,500만원');
+assert.equal(a.moneyText('미공개'),'N/A');
+assert.equal(a.entryText('22KIA'),'2022년 KIA 타이거즈');
+assert.equal(a.entryText('09히어로즈'),'2009년 히어로즈');
+assert.equal(a.entryText('05SK'),'2005년 SK 와이번스');
+assert.equal(a.entryText('2022KIA'),'2022년 KIA 타이거즈');
+for(const p of a.db.players){
+ const rendered=a.renderPlayer(p.id),profile=a.profileData(p);
+ assert.ok(a.introTitle(p).length>5,'missing title '+p.id);
+ assert.ok(!/Gemini|자동 생성|아는 척하기 한 줄|\{[A-Za-z]+\}/i.test(rendered),'editorial residue '+p.id);
+ assert.equal(profile.intro,'');
+ if(profile.bio['연봉']!=='N/A')assert.ok(a.db.profileMeta.players?.[p.id]?.source||a.db.contracts.players?.['mlb:'+p.name]?.salary?.source);
+ assert.ok(profile.bio['연봉']);assert.ok(profile.bio['계약기간']);
+}
+const kim=a.db.players.find(p=>p.id==='kbo-52605');
+assert.equal(a.profileData(kim).bio['연봉'],'2억 5천만원');
+assert.equal(a.profileData(kim).bio['계약기간'],'N/A');
+const verified=a.db.profileMeta.players[kim.id];delete a.db.profileMeta.players[kim.id];
+assert.equal(a.profileData(kim).bio['연봉'],'N/A','old unverified salary must not leak');
+a.db.profileMeta.players[kim.id]=verified;
+assert.throws(()=>parseProfile('<span id="playerProfile_lblName">다른선수</span>','김도영'),/identity mismatch/);
+assert.equal(Object.keys(a.db.profileMeta.players).length,a.db.players.filter(p=>p.league==='kbo').length);
 const curated=a.db.players.filter(p=>a.writtenIntro(p));assert.equal(curated.length,Object.keys(a.db.editorial.players).length,'stale editorial');
 const first=curated[0],old=first.team;first.team='CHANGED';assert.equal(a.writtenIntro(first),null,'stale intro must fall back');first.team=old;
 console.log(JSON.stringify({ok:true,players:a.db.players.length,curated:curated.length,routesChecked:routes,coverage:analysis.coverage},null,2));

@@ -606,6 +606,7 @@ table.allstar th[scope=row]{white-space:nowrap}
 .final-list .num{font-weight:800;margin-right:4px}
 .section-title{margin:0 0 12px}
 .scroll-list{max-height:440px;overflow:auto;padding-right:6px}
+.intro-title{font-size:1.22rem;line-height:1.55;word-break:keep-all;margin:4px 0 12px}.intro-body{font-size:1rem;line-height:1.85;word-break:keep-all}.profile-grid dd{overflow-wrap:anywhere}
 </style>
 </head>
 <body>
@@ -709,7 +710,10 @@ npb:{name:"NPB",full:"일본 프로야구",qPA:443,qIP:143,elite:"리그 최상�
 };
 const leagueName = l => LCFG[l]?.name || String(l).toUpperCase();
 const EST = l => l !== "mlb";
-const topText = pct => `상위 ${Math.max(1,Math.ceil(100-pct))}%`;
+const topText = pct => {
+const score=Math.max(0,Math.min(100,Math.round(pct)));
+return fillWords(db.editorial.ui?.scoreFormat||'{score}점 (상위 {top}%)',{score,top:Math.max(1,100-score)});
+};
 const ageText = p => p.league === "hs"
 ? (finite(p.age) && p.age > 0 ? fmt(p.age) + "학년" : "학년 정보 없음")
 : finite(p.age) ? fmt(p.age) + "세 (시즌 기준)" : "나이 정보 없음";
@@ -786,9 +790,11 @@ const FILES = [
 "hs_pit.txt",
 "hs_details.json",
 "hs_games.json",
-"editorial.json"
+"editorial.json",
+"profile_meta.json",
+"contracts.json"
 ];
-const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json"]);
+const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json"]);
 
 const SCHEMA = {
 mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
@@ -806,6 +812,8 @@ meta:{},
 news:{},
 profiles:{},
 editorial:{},
+profileMeta:{},
+contracts:{},
 hsDetails:{},
 hsGames:[],
 columns:[],
@@ -1245,6 +1253,8 @@ return GL.alias.get(base) || null;
 
 function build(data) {
 db.editorial=data["editorial.json"]||{};
+db.profileMeta=data["profile_meta.json"]||{};
+db.contracts=data["contracts.json"]||{};
 db.hsDetails=data["hs_details.json"]||{};
 db.hsGames=Array.isArray(data["hs_games.json"])?data["hs_games.json"]:[];
 buildGlossary(data["glossary.json"]);
@@ -1638,7 +1648,7 @@ p ? playerLink(p) : esc(a[0])
 } <span class="muted">(${esc(a[1])})</span> · ${esc(a[2])}</li>`;
 }).join("")
 }</ul>`
-: note("이 기간의 기간별 선수 기록가 제공되지 않았습니다.")
+: note("이 기간의 세부 선수 기록이 제공되지 않았습니다.")
 }
 </div>`;
 }
@@ -1733,7 +1743,7 @@ ${newsCards(getNews(l,newsPeriod).slice(0,3),true)}
 <div class="grid two section">
 <section class="card">
 <div class="card-title">
-<h2>포지션별 TOP5</h2>
+<h2>포지션별 상위 5명</h2>
 <span class="pill">${warLabel(l)}</span>
 </div>
 ${tabs("position",POS.map(p => [p,PN[p]]),pos)}
@@ -1948,26 +1958,26 @@ const prospects = LCFG[l].prospect;
 const mode = prospects ? state.asMode : "all";
 const squads = allStarTeams(l,mode);
 const label = Object.fromEntries(AS_SLOTS.map(([k,n]) => [k,n]));
-if(l==="hs") Object.assign(label,{SP1:"선발형 투수 1 (추정)",SP2:"선발형 투수 2 (추정)",SP3:"선발형 투수 3 (추정)",SP4:"선발형 투수 4 (추정)",SP5:"선발형 투수 5 (추정)",SS:"내야수 1", "2B":"내야수 2", "3B":"내야수 3", "1B":"내야수 4",CF:"외야수 1",LF:"외야수 2",RF:"외야수 3",CL:"구원형 투수 1 (추정)",RP1:"구원형 투수 2 (추정)",RP2:"구원형 투수 3 (추정)",RP3:"구원형 투수 4 (추정)"});
+if(l==="hs") Object.assign(label,{SP1:"선발 등판 위주 투수 1 (보직 추정)",SP2:"선발 등판 위주 투수 2 (보직 추정)",SP3:"선발 등판 위주 투수 3 (보직 추정)",SP4:"선발 등판 위주 투수 4 (보직 추정)",SP5:"선발 등판 위주 투수 5 (보직 추정)",SS:"내야수 1", "2B":"내야수 2", "3B":"내야수 3", "1B":"내야수 4",CF:"외야수 1",LF:"외야수 2",RF:"외야수 3",CL:"구원 등판 위주 투수 1 (보직 추정)",RP1:"구원 등판 위주 투수 2 (보직 추정)",RP2:"구원 등판 위주 투수 3 (보직 추정)",RP3:"구원 등판 위주 투수 4 (보직 추정)"});
 const cell = (p,key) => p
 ? `${playerLink(p)}<br><small class="muted">${esc(teamOf(l,p.team).ko)} · ${fmt(key.startsWith("SP") || key.startsWith("RP") || key === "CL" ? p.p?.WAR : p.h?.WAR,1)}${l === "hs" || mode !== "all" ? " · " + esc(ageText(p)) : ""}</small>`
 : `<span class="muted">—</span>`;
 return `
 <section class="card section">
 <div class="card-title">
-<h2>${l === "hs" ? "올스타 1군 · 2군 · 3군" : `현시점 ${mode === "all" ? "포지션별" : "리그 유망주"} 올스타`}</h2>
+<h2>${l === "hs" ? "사이트 선정 베스트 라인업" : `현시점 ${mode === "all" ? "포지션별" : "리그 유망주"} 올스타`}</h2>
 <span class="pill">${warLabel(l)} 기준 · 사이트 자체 선정</span>
 </div>
-${prospects ? tabs("as-mode",[["all","포지션별 올스타"],["u24","유망주 올스타 (24세 이하)"]],mode) : ""}
-<div class="table-wrap" tabindex="0" aria-label="올스타 명단">
+${prospects ? tabs("as-mode",[["all","포지션별 베스트 라인업 (사이트 선정)"],["u24","24세 이하 베스트 라인업 (사이트 선정)"]],mode) : ""}
+<div class="table-wrap" tabindex="0" aria-label="사이트 선정 베스트 라인업">
 <table class="allstar">
-<thead><tr><th class="left">포지션</th><th class="left">1군</th><th class="left">2군</th><th class="left">3군</th></tr></thead>
+<thead><tr><th class="left">포지션</th><th class="left">퍼스트 팀</th><th class="left">세컨드 팀</th><th class="left">서드 팀</th></tr></thead>
 <tbody>${AS_ORDER.map(k => `
 <tr><th scope="row" class="left">${esc(label[k])}</th>${squads.map(sq => `<td class="left player-cell">${cell(sq[k],k)}</td>`).join("")}</tr>`).join("")}</tbody>
 </table>
 </div>
 ${note(
-"1·2·3군은 사이트 자체 선정 순서이며 실제 1군·퓨처스리그 소속이나 공식 올스타 명단이 아닙니다. 같은 선수는 한 군에만 들어갑니다. 1군을 모든 포지션에서 먼저 뽑고, 남은 선수로 2군·3군을 채웁니다. 야수는 타격 WAR(포지션 보정 포함), 투수는 투구 WAR 기준이며 수비 세부 기여는 반영하지 않습니다." +
+"퍼스트·세컨드·서드 팀은 사이트 자체 선정 순서이며 실제 1군·퓨처스리그 소속이나 공식 사이트 선정 베스트 라인업이 아닙니다. 같은 선수는 한 팀에만 배정됩니다. 퍼스트 팀을 전 포지션에서 먼저 선발하고 남은 선수로 세컨드·서드 팀을 구성합니다. 야수는 타격 WAR(포지션 보정 포함), 투수는 투구 WAR 기준이며 수비 세부 기여는 반영하지 않습니다." +
 (l === "hs" ? " 고교 내·외야수는 실제 세부 수비 위치를 확정하지 않고 묶어서 선발합니다. 투수 보직은 경기당 이닝으로 추정한 분류입니다." : "") +
 (l === "npb" ? " NPB 외야수는 좌·중·우 구분 없이 외야 슬롯에 배치합니다." : "")
 )}
@@ -2270,7 +2280,7 @@ fmt(ps.filter(p => finite(p.age) && p.age <= 24).length),
 ${l === "hs" ? hsTeamRecord(t) : ""}
 <section class="card section">
 <div class="card-title">
-<h2>기록으로 구성한 라인업</h2>
+<h2>시즌 기록 기반 가상 라인업</h2>
 <span class="pill">시즌 기록으로 짠 가상 라인업</span>
 </div>
 ${lineupTable(ps,l)}
@@ -2302,9 +2312,9 @@ ${pitchingTable(l === "hs" ? desc(ps.filter(p=>p.p),p=>p.p.IP).slice(0,5) : sp,"
 </div>
 ${l === "hs"
 ? `<h3>주요 구원 투수 · 이닝 순</h3>${pitchingTable(desc(rp,p => p.p.IP).slice(0,4),"구원")}${note("수집한 고교 기록에는 세이브·홀드가 없어 표시하지 않습니다. 구원형은 등판당 이닝을 기준으로 한 추정 분류입니다.")}`
-: `<h3>마무리 · 세이브 최다</h3>
+: `<h3>마무리 · 세이브 최다(보직 추정)</h3>
 ${pitchingTable(closer ? [closer] : [],"마무리")}
-<h3 style="margin:20px 0 10px">필승조 · 홀드 상위 3명</h3>
+<h3 style="margin:20px 0 10px">필승조 · 홀드 상위 3명(보직 추정)</h3>
 ${pitchingTable(setup,"필승조")}`}
 </section>
 </div>
@@ -2312,7 +2322,7 @@ ${pitchingTable(setup,"필승조")}`}
 <div class="grid two section">
 <section class="card">
 <div class="card-title">
-<h2>유망주 TOP3</h2>
+<h2>주목할 유망주 3명</h2>
 <span class="pill">${l === "hs" ? "1·2학년" : "24세 이하"} · ${warLabel(l)}</span>
 </div>
 ${rankList(
@@ -2328,7 +2338,7 @@ p => `${ageText(p)} · ${posText(p)}`
 
 <section class="card">
 <div class="card-title">
-<h2>시즌 WAR TOP5</h2>
+<h2>시즌 WAR 상위 5명</h2>
 <span class="pill">${warLabel(l)}</span>
 </div>
 ${rankList(
@@ -2352,26 +2362,64 @@ function writtenIntro(p) {
 const e=db.editorial.players?.[editorialKey(p)];
 return db.editorial.season===db.meta.season && e && (!e.signature||e.signature===playerSignature(p)) ? e : null;
 }
+function fillWords(text,values) { return String(text||'').replace(/\{([A-Za-z]+)\}/g,(_,k)=>values[k]??'—'); }
 function templateText(p,key) {
 const h=p.h||{},q=p.p||{};
-const values={name:p.name,team:teamOf(p.league,p.team).ko,season:db.meta.season,PA:fmt(h.PA),AVG:rate(h.AVG),OPS:rate(h.OPS),HR:fmt(h.HR),SB:fmt(h.SB),IP:innings(q.outs),ERA:fmt(q.ERA,2),SO:fmt(q.SO),G:fmt(q.G)};
-return String(db.editorial.templates?.[key]||'').replace(/\{([A-Za-z]+)\}/g,(_,k)=>values[k]??'—');
+const values={name:p.name,team:teamOf(p.league,p.team).ko,season:db.meta.season,PA:fmt(h.PA),AVG:rate(h.AVG),OPS:rate(h.OPS),HR:fmt(h.HR),SB:fmt(h.SB),IP:innings(q.outs),ERA:fmt(q.ERA,2),SO:fmt(q.SO),G:fmt(q.G),RBI:fmt(h.RBI),OBP:rate(h.OBP),SLG:rate(h.SLG),SV:fmt(q.SV),HLD:fmt(q.HLD),K9:fmt(divide((q.SO||0)*9,q.IP),2)};
+return fillWords(db.editorial.templates?.[key],values);
 }
 function recordSources(p) {
 if(p.league==='hs')return [{label:'KBSA 공식 선수·팀 명단',url:'https://www.korea-baseball.com/info/team/team_player?club_idx='+p.team.slice(1)+'&season='+db.meta.season+'&kind_cd=31'},{label:'KBSA 대회 기록실',url:'https://www.korea-baseball.com/record/record/league_record?kind_cd=31&season='+db.meta.season}];
 if(p.league==='kbo')return [{label:'KBO 공식 선수 기록',url:'https://www.koreabaseball.com/Record/Player/'+(p.h?'HitterDetail':'PitcherDetail')+'/Basic.aspx?playerId='+p.id.slice(4)}];
 return [{label:p.league==='mlb'?'MLB 공식 기록':'NPB 공식 기록',url:p.league==='mlb'?'https://www.mlb.com/stats/':'https://npb.jp/bis/eng/'}];
 }
+function moneyText(raw) {
+const m=String(raw??'').trim().replace(/,/g,'').match(/^(\d+(?:\.\d+)?)\s*(만원|원|달러|엔)$/);
+if(!m)return 'N/A';
+let n=Number(m[1])*(m[2]==='만원'?10000:1);
+if(!Number.isSafeInteger(n)||n<0)return 'N/A';
+const unit=m[2]==='만원'?'원':m[2];
+const small=v=>v>=1000&&v%1000===0?(v/1000)+'천':v.toLocaleString('ko-KR');
+const parts=[];
+for(const [scale,label] of [[1e12,'조'],[1e8,'억'],[1e4,'만']]){
+ const v=Math.floor(n/scale);if(v){parts.push(small(v)+label);n%=scale;}
+}
+if(n||!parts.length)parts.push(small(n));
+return parts.join(' ')+(unit==='원'?'원':' '+unit);
+}
+function entryText(raw) {
+const m=String(raw||'').trim().match(/^(\d{2}|\d{4})\s*([^\d\s]+)(.*)$/);
+if(!m)return raw||'N/A';
+const year=m[1].length===4?+m[1]:(+m[1]<=db.meta.season%100?2000:1900)+Number(m[1]);
+const team=db.editorial.teamNames?.[m[2]]||m[2];
+return year+'년 '+team+m[3];
+}
 function profileData(p) {
 const key=p.league==='mlb'?'mlb-'+p.name:p.id;
 const base=db.profiles[key]&&typeof db.profiles[key]==='object'?db.profiles[key]:{};
+const verified=db.profileMeta.season===db.meta.season?db.profileMeta.players?.[p.id]:null;
+const contract=db.contracts.players?.[editorialKey(p)];
 const details=db.hsDetails[p.id];
-const bio={...(base.bio||{})};
+const bio={...(base.bio||{}),...(verified?.bio||{})};
+delete bio.name;delete bio['연봉'];delete bio['계약기간'];
 if(p.league==='hs') {
 Object.assign(bio,{'시즌 소속':teamOf('hs',p.team).ko,'학년':details?.grade?details.grade+'학년':ageText(p),'등록 포지션':details?.position||posText(p),'기록 범위':db.meta.season+' 전국대회·주말리그'});
 }
 if(!Object.keys(bio).length)Object.assign(bio,{'시즌 소속':teamOf(p.league,p.team).ko,'포지션':posText(p)});
-return {...base,bio,intro:templateText(p,p.h&&p.p?'profileTwoWay':p.h?'profileHitter':'profilePitcher')||base.intro||''};
+if(bio['입단'])bio['입단']=entryText(bio['입단']);
+if(bio['지명순위'])bio['지명순위']=entryText(bio['지명순위']);
+let salary=verified?.source?moneyText(verified.salary):'N/A';
+if(contract?.salary?.source&&contract.salary.season===db.meta.season){
+ const v=contract.salary;
+ salary=v.deferred?db.editorial.ui?.deferredSalaryFormat:moneyText(v.amount+(v.currency==='USD'?'달러':v.currency==='JPY'?'엔':'원'));
+}
+bio[db.editorial.ui?.salary||'연봉']=salary;
+bio[db.editorial.ui?.contract||'계약기간']=contract?.source?fillWords(db.editorial.ui?.[contract.start&&contract.end?'contractRangeFormat':'contractFormat'],contract):'N/A';
+const sources=[];
+if(verified?.source)sources.push({url:verified.source,label:fillWords(db.editorial.ui?.salaryNote,{date:verified.checked})});
+if(contract?.source)sources.push({url:contract.source,label:db.editorial.ui?.contract+' · '+contract.announced});
+if(contract?.salary?.source)sources.push({url:contract.salary.source,label:db.editorial.ui?.salary+' · '+contract.salary.season});
+return {...base,bio,intro:'',sources,contract:!!contract};
 }
 function hsPlayerSplits(p) {
 const d=db.hsDetails[p.id];if(!d)return note('이 선수의 대회별 기록을 확인하지 못했습니다.');
@@ -2417,11 +2465,15 @@ value
 };
 }
 
-function oneLine(p,role) {
-const entry=writtenIntro(p);
-if(entry?.text)return entry.text;
-return templateText(p,p.h&&p.p?'twoWay':p.h?(p.h.PA<40?'smallHitter':'hitter'):(p.p.IP<20?'smallPitcher':'pitcher'));
+function introKind(p) {
+if(p.h&&p.p)return p.h.PA<40&&p.p.IP<20?'twoWaySmall':'twoWay';
+if(p.h)return p.h.PA<40?'smallHitter':p.h.PA>=200&&p.h.HR>=20?'power':p.h.PA>=200&&p.h.SB>=20?'speed':'hitter';
+return p.p.IP<20?'smallPitcher':p.p.IP>=100?'starter':p.league!=='hs'&&(p.p.SV>=10||p.p.HLD>=15)?'reliever':'pitcher';
 }
+function oneLine(p,role) {
+return writtenIntro(p)?.text||templateText(p,introKind(p)+'Body');
+}
+function introTitle(p) { return writtenIntro(p)?.title||templateText(p,introKind(p)+'Title'); }
 
 function detailCards(p,role) {
 const r = p[role];
@@ -2484,7 +2536,7 @@ return `
 <details class="detail-box">
 <summary><span class="detail-btn">세부기록 보기</span><span class="pill">${r.det ? "KBO 기록실 세부기록 + 계산 지표" : "계산 지표"}</span></summary>
 <div class="stat-grid">${items.map(([a,b]) => stat(a,b)).join("")}</div>
-${note("기록 이름을 누르면 뜻과 활용법을 확인할 수 있습니다.")}
+${note("기록 항목을 누르면 쉬운 개념 설명과 분석 활용법을 볼 수 있습니다.")}
 </details>`;
 }
 
@@ -2667,8 +2719,7 @@ ${esc(ageText(p))}
 </section>
 
 <section class="card">
-<div class="card-title"><h2>선수 프로필</h2></div>
-${profile?.intro ? `<p>${esc(profile.intro)}</p>` : ""}
+<div class="card-title"><h2>${esc(db.editorial.ui?.profileTitle)}</h2></div>
 ${
 bio.length
 ? `<dl class="profile-grid">${
@@ -2681,6 +2732,11 @@ bio.map(([key,val]) => `
 }</dl>`
 : note("기본 인적 사항은 제공되지 않았습니다.")
 }
+<details class="section"><summary>${esc(db.editorial.ui?.profileSources)}</summary>
+${profile.sources.length?`<ul>${profile.sources.map(x=>`<li>${external(x.url,x.label)}</li>`).join('')}</ul>`:''}
+${note(db.editorial.ui?.missingContractNote)}
+${profile.contract?note(db.editorial.ui?.optionsNotice):''}
+</details>
 </section>
 
 <div class="grid two section">
@@ -2714,20 +2770,17 @@ r
 </div>`;
 }).join("")}
 ${note(
-"같은 리그에서 기록이 수집된 선수끼리 비교합니다. 출전량이 적은 선수도 포함되므로 타석 수와 투구 이닝을 함께 확인하세요. 상위 %는 동률에 중간 순위를 적용하며, 막대가 길수록 상위권입니다. WAR는 투타 합산값입니다."
+db.editorial.ui?.scoreNote
 )}
 </section>
 
 <section class="card">
 <div class="card-title">
-<h2>아는 척하기 한 줄</h2>
-<span class="pill">${writtenIntro(p) ? "선수 소개" : "시즌 기록 요약"}</span>
+<h2>${esc(db.editorial.ui?.playerIntro)}</h2>
 </div>
-<p class="quote">${esc(oneLine(p,role))}</p>
-<details><summary>소개글 근거·출처</summary><ul>${[...recordSources(p),...(writtenIntro(p)?.sources||[])].map(x=>`<li>${external(x.url,x.label)}</li>`).join("")}</ul></details>
-${note(
-`${db.meta.season}시즌 기록 기준. ${writtenIntro(p) ? "Gemini가 작성하고 기록·출처를 대조한 소개입니다." : "Gemini가 작성한 공통 문장에 이 선수의 기록을 반영했습니다. 개별 취재 원고는 아닙니다."}`
-)}
+<h3 class="intro-title">${esc(introTitle(p))}</h3>
+<p class="intro-body">${esc(oneLine(p,role))}</p>
+<details><summary>${esc(db.editorial.ui?.sources)}</summary><ul>${[...recordSources(p),...(writtenIntro(p)?.sources||[])].map(x=>`<li>${external(x.url,x.label)}</li>`).join("")}</ul></details>
 ${
 EST(p.league)
 ? `
@@ -2757,7 +2810,7 @@ const TABLE_COLS = [
 ["name","선수"],
 ["team","팀"],
 ["pos","포지션"],
-["tier","기록 등급"],
+["tier","선수 등급"],
 ["age","나이·학년"],
 ["war","WAR"],
 ["PA","타석"],
@@ -2934,11 +2987,11 @@ s.pos
 </select>
 </label>
 <label>
-<span>기록 등급</span>
+<span>선수 등급</span>
 <select id="filter-tier">
 ${options(
 [
-["all","모든 기록 등급"],
+["all","모든 선수 등급"],
 ["elite","리그 최상위권"],
 ["ace","팀 핵심"],
 ["regular","주전"],
@@ -3301,7 +3354,7 @@ return `
 <section class="hero"><div>
 <div class="eyebrow">STAT DICTIONARY</div>
 <h1>야구 기록 용어사전</h1>
-<p>사이트에 나오는 모든 기록을 초등학생 눈높이로 풀고, 선수 분석에 어떻게 쓰는지까지 정리했습니다. 다른 페이지에서도 점선 밑줄이 있는 기록 이름을 누르면 바로 설명이 뜹니다.</p>
+<p>사이트에 나오는 모든 기록을 쉬운 개념 설명과 분석 활용법으로 정리했습니다. 다른 페이지에서도 점선 밑줄이 있는 기록 항목을 누르면 바로 설명이 뜹니다.</p>
 </div><aside><div class="hero-number num">${GL.list.length}</div><small>수록 지표</small></aside></section>
 ${note("참고 기준은 성인 프로야구의 대략적인 예시입니다. 리그·시즌·출전량에 따라 달라지며 고교 선수에게 그대로 적용하지 않습니다.")}
 ${cats.map(c => `

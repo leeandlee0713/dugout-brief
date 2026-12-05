@@ -8,6 +8,7 @@ import { updateNPB, NPB_TEAMS } from "./npb.mjs";
 import { updateHS } from "./hs.mjs";
 import { analyzeHS } from "./hs-analysis.mjs";
 import { updateNews } from "./news.mjs";
+import { updateProfileMeta } from "./profile-meta.mjs";
 
 const only = (process.env.ONLY || "").split(",").filter(Boolean); // e.g. ONLY=news,mlb
 const run = k => !only.length || only.includes(k);
@@ -40,6 +41,12 @@ await step("kbo", async () => {
   meta.kboTeams = k.kboTeams;
   meta.kboPost = k.post;
   status.ok.kbo = `${k.hitLines.length} hitters, ${k.pitLines.length} pitchers, post ${k.post.length}`;
+});
+
+await step("profiles", async () => {
+  const result=await updateProfileMeta();
+  w("profile_meta.json",JSON.stringify(result));
+  status.ok.profiles=`${Object.keys(result.players).length} verified profiles`;
 });
 
 await step("mlb", async () => {
