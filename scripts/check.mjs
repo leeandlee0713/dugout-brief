@@ -9,7 +9,7 @@ const read=f=>fs.readFileSync(root+f,'utf8');
 const json=f=>JSON.parse(read(f));
 const html=read('index.html');
 let script=html.split('<script>')[1].split('</script>')[0];
-script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText};\n}';
+script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML};\n}';
 const context=vm.createContext({console,URL,Intl,setTimeout,clearTimeout,document:{addEventListener(){},querySelector(){return {addEventListener(){}}}},window:{addEventListener(){}},localStorage:{getItem(){return null}},location:{hash:''}});
 vm.runInContext(script,context);
 const a=context.app,data={};
@@ -42,6 +42,8 @@ for(const p of a.db.players.filter(p=>p.league==='hs')){
  for(const [key,raw] of [['PA','타석'],['H','총안타'],['HR','홈런'],['RBI','타점']])if(p.h&&p.h[key]!==sum('h',raw))mismatch.push([p.id,key,p.h[key],sum('h',raw)]);
  for(const [key,raw] of [['G','경기수'],['SO','탈삼진'],['W','승'],['L','패']])if(p.p&&p.p[key]!==sum('p',raw))mismatch.push([p.id,key,p.p[key],sum('p',raw)]);
  if(p.p)assert.equal(p.p.outs,Math.round(sum('p','IP')*3));
+ for(const key of ['GS','SV','HLD'])assert.equal(a.cellValue(p,key),null,'unavailable HS stat '+key);
+ assert.ok(a.cellHTML(p,'age').includes('학년') || a.cellHTML(p,'age').includes('미상'));
 }
 assert.equal(mismatch.length,0,JSON.stringify(mismatch.slice(0,8)));
 let routes=0;

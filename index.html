@@ -651,7 +651,7 @@ table.allstar th[scope=row]{white-space:nowrap}
 <footer class="footer">
 <details>
 <summary>데이터와 분석 기준</summary>
-<p>열거나 새로고침할 때마다 data 폴더의 최신 파일을 읽습니다. 이 파일들은 자동 수집 작업이 정기적으로 KBO 기록실·대한야구소프트볼협회(고교)·MLB Stats API·NPB 공식 사이트·구글 뉴스에서 자동으로 다시 수집합니다. 프로 기록·뉴스는 매시간, 고교 기록은 최대 3시간 간격으로 갱신을 시도합니다. 실시간 경기 중계는 제공하지 않습니다.</p>
+<p>열거나 새로고침할 때마다 data 폴더의 최신 파일을 읽습니다. 데이터는 정기적으로 KBO 기록실·대한야구소프트볼협회(고교)·MLB Stats API·NPB 공식 사이트·구글 뉴스에서 자동으로 수집합니다. 프로 기록·뉴스는 매시간, 고교 기록은 최대 3시간 간격으로 갱신을 시도합니다. 실시간 경기 중계는 제공하지 않습니다.</p>
 <p>고교야구와 NPB도 KBO와 같은 방식으로 추정 WAR·wRC+·FIP를 계산합니다(각 리그 안에서 리그 평균 기준). NPB·고교 기록에는 선발 등판 수가 없어 경기당 이닝으로 선발 여부를 추정하며, 고교 기록은 그해 전국대회와 주말리그 기록을 합산한 값입니다.</p>
 <p>KBO 타자: AVG=H/AB, OBP=(H+BB+HBP)/(AB+BB+HBP+SF), SLG=(1B+2×2B+3×3B+4×HR)/AB. wOBA=(0.69×BB+0.72×HBP+0.89×1B+1.27×2B+1.62×3B+2.10×HR)/(AB+BB+HBP+SF). 리그 wOBA는 전체 합계로 계산합니다. wRAA=(wOBA−리그 wOBA)/1.2×PA, 추정 wRC+=100×(wRAA/PA+0.12)/0.12.</p>
 <p>KBO 타자 추정 WAR=(wRAA+포지션 보정×PA/600+20×PA/600)/10. 600타석당 포지션 보정은 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5런입니다. 복수 포지션은 첫 번째 식별 가능 포지션을 적용하며, 미분류 포지션은 0런을 적용합니다. 실제 수비·주루 기여는 별도로 반영하지 않습니다.</p>
@@ -2259,11 +2259,11 @@ ${stat(
 fmt(desc(ps,p => p.war)[0]?.war,1)
 )}
 ${l === "hs"
-? stat("3학년",fmt(ps.filter(p => p.age === 3).length),"등록 명단 기준")
+? stat("3학년",fmt(ps.filter(p => p.age === 3).length),"기록 보유 선수 중")
 : stat(
-"만 24세 이하",
+"24세 이하",
 fmt(ps.filter(p => finite(p.age) && p.age <= 24).length),
-"제공된 나이 기준"
+"시즌 기준 나이"
 )}
 </div>
 
@@ -2281,7 +2281,7 @@ ${note(
 )}
 ${note(
 EST(l)
-? "추천 타순: 1번 OBP 우선, 이후 2·4·3·5~9번 순으로 남은 선수의 wOBA를 고려합니다. 복수·광역 포지션은 배치 가능한 수비 위치로 해석합니다."
+? "추천 타순: 1번 OBP 우선, 이후 2·4·3·5~9번 순으로 남은 선수의 wOBA를 고려합니다. 등록된 내야수·외야수는 가상 라인업의 세부 위치에 배치하며, 실제 수비 위치와 다를 수 있습니다."
 : "MLB 파일에 OBP·wOBA가 없어 해당 칸은 비워두고 OPS를 대체 기준으로 타순을 추천합니다. 부상·최근 출장·좌우 매치업은 반영하지 않습니다."
 )}
 </section>
@@ -2301,7 +2301,7 @@ ${pitchingTable(l === "hs" ? desc(ps.filter(p=>p.p),p=>p.p.IP).slice(0,5) : sp,"
 
 </div>
 ${l === "hs"
-? `<h3>주요 구원 투수 · 이닝 순</h3>${pitchingTable(desc(rp,p => p.p.IP).slice(0,4),"구원")}${note("수집한 고교 기록에는 세이브·홀드가 없어 표시하지 않습니다. 구원형은 경기당 이닝을 기준으로 한 추정 분류입니다.")}`
+? `<h3>주요 구원 투수 · 이닝 순</h3>${pitchingTable(desc(rp,p => p.p.IP).slice(0,4),"구원")}${note("수집한 고교 기록에는 세이브·홀드가 없어 표시하지 않습니다. 구원형은 등판당 이닝을 기준으로 한 추정 분류입니다.")}`
 : `<h3>마무리 · 세이브 최다</h3>
 ${pitchingTable(closer ? [closer] : [],"마무리")}
 <h3 style="margin:20px 0 10px">필승조 · 홀드 상위 3명</h3>
@@ -2313,7 +2313,7 @@ ${pitchingTable(setup,"필승조")}`}
 <section class="card">
 <div class="card-title">
 <h2>유망주 TOP3</h2>
-<span class="pill">${l === "hs" ? "1·2학년" : "만 24세 이하"} · ${warLabel(l)}</span>
+<span class="pill">${l === "hs" ? "1·2학년" : "24세 이하"} · ${warLabel(l)}</span>
 </div>
 ${rankList(
 desc(
@@ -2758,7 +2758,7 @@ const TABLE_COLS = [
 ["team","팀"],
 ["pos","포지션"],
 ["tier","기록 등급"],
-["age","나이"],
+["age","나이·학년"],
 ["war","WAR"],
 ["PA","타석"],
 ["AVG","타율"],
@@ -2784,6 +2784,7 @@ const TABLE_COLS = [
 ];
 
 function cellValue(p,key) {
+if(p.league === "hs" && ["GS","SV","HLD"].includes(key))return null;
 if (key === "name") return p.name;
 if (key === "team") return teamOf(p.league,p.team).ko;
 if (key === "pos") return posText(p);
@@ -2804,6 +2805,8 @@ if (key === "team") return teamLink(p.league,p.team);
 if (key === "pos") return esc(posText(p));
 if (key === "tier") return tierBadge(p);
 if (key === "IP") return innings(p.p?.outs);
+if (key === "age") return esc(ageText(p));
+if (key === "GS" && p.league === "npb" && p.p) return fmt(p.p.GS)+" (추정)";
 
 const v = cellValue(p,key);
 
