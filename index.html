@@ -163,6 +163,8 @@ th[aria-sort="ascending"] button:after{content:" ▲";color:var(--accent);font-s
 th[aria-sort="descending"] button:after{content:" ▼";color:var(--accent);font-size:.7em}
 .table-wrap .player-cell{text-align:left;min-width:150px}
 .table-wrap .left{text-align:left}
+.table-wrap .text-link,.rank-list .text-link,.final-list .text-link{text-decoration:none}
+.table-wrap .text-link:hover,.rank-list .text-link:hover,.final-list .text-link:hover{text-decoration:underline}
 
 /* 기록 카드 */
 .stat-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0;border-top:1px solid var(--line)}
@@ -283,6 +285,9 @@ a.btn:hover{border-color:var(--text)}
 .kpi:nth-child(-n+3){grid-column:span 2}
 .kpi:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line)}
 .kpi:nth-child(3){border-right:0}
+}
+@media(max-width:1024px){
+.grid.two,.grid.main-grid{grid-template-columns:1fr}
 }
 @media(max-width:760px){
 .shell{padding:20px 16px 48px}
