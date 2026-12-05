@@ -607,6 +607,21 @@ table.allstar th[scope=row]{white-space:nowrap}
 .section-title{margin:0 0 12px}
 .scroll-list{max-height:440px;overflow:auto;padding-right:6px}
 .intro-title{font-size:1.22rem;line-height:1.55;word-break:keep-all;margin:4px 0 12px}.intro-body{font-size:1rem;line-height:1.85;word-break:keep-all}.profile-grid dd{overflow-wrap:anywhere}
+.draft-grid td{min-width:118px;vertical-align:top;font-size:.9rem}
+.draft-grid small{font-size:.76rem}
+hr.thin{border:0;border-top:1px dashed var(--line);margin:6px 0}
+.pros-list{display:grid;gap:8px}
+.pros-row{margin-top:0}
+.pros-row>summary{flex-wrap:wrap}
+.pros-rank{font-weight:800;min-width:64px;font-size:.92rem}
+.pros-main{flex:1 1 180px;min-width:0}
+.pros-result{flex:0 0 auto}
+.pros-detail{padding:0 14px 14px;line-height:1.7}
+.pros-detail p{margin:6px 0}
+.pros-source{display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;margin-bottom:4px}
+.pill.muted{opacity:.7}
+.intro-tags{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.intro-body+.intro-body{margin-top:10px}
 </style>
 </head>
 <body>
@@ -792,9 +807,12 @@ const FILES = [
 "hs_games.json",
 "editorial.json",
 "profile_meta.json",
-"contracts.json"
+"contracts.json",
+"drafts.json",
+"draft_mlb.json",
+"prospects.json"
 ];
-const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json"]);
+const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","drafts.json","draft_mlb.json","prospects.json"]);
 
 const SCHEMA = {
 mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
@@ -814,6 +832,10 @@ profiles:{},
 editorial:{},
 profileMeta:{},
 contracts:{},
+drafts:{},
+draftMlb:null,
+prospects:{},
+draftIdx:{},
 hsDetails:{},
 hsGames:[],
 columns:[],
@@ -1253,6 +1275,9 @@ return GL.alias.get(base) || null;
 
 function build(data) {
 db.editorial=data["editorial.json"]||{};
+db.drafts=data["drafts.json"]||{};
+db.draftMlb=data["draft_mlb.json"]||null;
+db.prospects=data["prospects.json"]||{};
 db.profileMeta=data["profile_meta.json"]||{};
 db.contracts=data["contracts.json"]||{};
 db.hsDetails=data["hs_details.json"]||{};
@@ -1464,6 +1489,7 @@ t[k + "rank"] = i + 1;
 });
 });
 });
+draftIndex();
 }
 
 function tabs(action,options,current,large=false) {
@@ -1984,6 +2010,336 @@ ${note(
 </section>`;
 }
 
+
+// ===== 드래프트 결과 · 전문가 유망주 순위 =====
+const KBO_DRAFT_TEAMS = ["WO","OB","KIA","LT","KT","NC","SS","SSG","HH","LG"];
+const NPB_DRAFT_TEAMS = ["T","G","DB","C","S","D","H","L","F","B","M","E"];
+const NPB_TEAM_JA = {T:"阪神",G:"巨人",DB:"DeNA",C:"広島",S:"ヤクルト",D:"中日",H:"ソフトバンク",L:"西武",F:"日本ハム",B:"オリックス",M:"ロッテ",E:"楽天"};
+const MLB_POS_KO = {P:"투수",RHP:"우완",LHP:"좌완",C:"포수","1B":"1루수","2B":"2루수","3B":"3루수",SS:"유격수",OF:"외야수",LF:"좌익수",CF:"중견수",RF:"우익수",IF:"내야수",INF:"내야수",DH:"지명타자",TWP:"투타겸업"};
+const GRADE_KO = {H:"정교함",P:"파워",R:"주루",A:"어깨",F:"수비",FB:"직구",CB:"커브",SL:"슬라이더",CH:"체인지업",CT:"커터",SPL:"스플리터",SI:"싱커",SW:"스위퍼",KN:"너클볼",CTL:"제구",OVR:"종합"};
+const CLS_KO = {"HS SR":"고교 졸업반","HS JR":"고교 3학년","4YR SR":"4년제 대학 4학년","4YR JR":"4년제 대학 3학년","4YR SO":"4년제 대학 2학년","4YR FR":"4년제 대학 1학년","JC SO":"2년제 대학 2학년","JC FR":"2년제 대학 1학년","JC JR":"2년제 대학","4YR GR":"대학원생","NS":"기타"};
+const normName = s => String(s ?? "").normalize("NFKC").replace(/[\s·.\-']/g,"").toLowerCase();
+
+function draftIndex() {
+ const d = db.drafts || {};
+ const kboByHs = {}, kboByName = {};
+ (d.kbo?.picks || []).forEach(x => {
+  if (x.hsId) kboByHs[x.hsId] = x;
+  (kboByName[x.name] ||= []).push(x);
+ });
+ const npbByName = {};
+ (d.npb?.picks || []).forEach(x => { npbByName[normName(x.name)] = x; });
+ const pipeByName = {};
+ (db.prospects.mlb || []).forEach(src => (src.items || []).forEach(x => { pipeByName[normName(x.name)] = {...x,source:src}; }));
+ const mlbDraftByName = {};
+ (db.draftMlb?.picks || []).forEach(x => { mlbDraftByName[normName(x.name)] = x; });
+ db.draftIdx = {kboByHs,kboByName,npbByName,pipeByName,mlbDraftByName};
+}
+
+function kboPickFor(name,school) {
+ const list = db.draftIdx?.kboByName?.[name] || [];
+ return list.find(x => !school || x.from.split(" → ")[0] === school || x.from.includes(school)) || null;
+}
+function kboPickLabel(x,full=true) {
+ if (!x) return "";
+ const team = teamOf("kbo",x.team).ko;
+ return full
+  ? `${db.drafts.kbo.title.replace(" 신인","")} ${x.round}라운드 전체 ${x.overall}순위 · ${team}`
+  : `${x.round}R ${x.overall}순위 ${team}`;
+}
+function npbPickLabel(x) {
+ if (!x) return "";
+ return `${NPB_TEAM_JA[x.team] || x.team} ${x.dev ? "육성 " : ""}${x.round}순위`;
+}
+function draftOf(p) {
+ const i = db.draftIdx || {};
+ if (p.league === "hs") return i.kboByHs?.[p.id] || null;
+ return null;
+}
+function pipelineOf(p) {
+ return p.league === "mlb" ? db.draftIdx?.pipeByName?.[normName(p.name)] || null : null;
+}
+
+function prospectTag(p) {
+ if (p.league === "hs") {
+  const d = draftOf(p);
+  if (d) return `${(db.drafts.kbo.title.match(/\d{4}/)||[""])[0]} 드래프트 ${teamOf("kbo",d.team).ko.split(" ")[0]} ${d.round}라운드`;
+  const g = db.hsDetails[p.id]?.grade || p.age;
+  if (g && g < 3) return `${db.meta.season + 4 - g} 드래프트 대상`;
+  return "";
+ }
+ const pipe = pipelineOf(p);
+ if (pipe) return `MLB 파이프라인 Top 100 ${pipe.rank}위`;
+ if (finite(p.age) && p.age > 0 && p.age <= 24) return "24세 이하 유망주";
+ return "";
+}
+
+function pickTable(rows,cols,cell,headLabel) {
+ return `<div class="table-wrap" tabindex="0"><table class="draft-grid"><thead><tr><th>${esc(headLabel)}</th>${cols.map(c => `<th class="left">${c.label}</th>`).join("")}</tr></thead><tbody>${
+  rows.map(r => `<tr><th scope="row">${esc(r.label)}</th>${cols.map(c => `<td class="left">${cell(r,c)}</td>`).join("")}</tr>`).join("")
+ }</tbody></table></div>`;
+}
+
+function kboPickCell(x) {
+ if (!x) return `<span class="muted">—</span>`;
+ const p = x.hsId && db.players.find(q => q.id === x.hsId);
+ const name = p ? playerLink(p) : `<span class="player-name">${esc(x.name)}</span>`;
+ return `${name}<br><small class="muted">${esc(x.from.split(" → ").slice(-1)[0])} · ${esc(x.pos)}</small>${x.note ? `<br><small class="muted">${esc(x.note)}</small>` : ""}`;
+}
+
+function draftSources(list) {
+ return `<details class="section"><summary>출처</summary><ul>${(list||[]).map(s => `<li>${external(s.url,s.label)}</li>`).join("")}</ul></details>`;
+}
+
+function kboDraftCard(hsView=false) {
+ const d = db.drafts?.kbo;
+ if (!d?.picks?.length) return "";
+ const by = {};
+ d.picks.forEach(x => { (by[x.round] ||= {})[x.team] = [...((by[x.round] ||= {})[x.team] || []), x]; });
+ const rounds = [...new Set(d.picks.map(x => x.round))].sort((a,b) => a-b);
+ const cols = KBO_DRAFT_TEAMS.map(ab => ({ab,label:esc(teamOf("kbo",ab).ko.replace(/ (히어로즈|베어스|타이거즈|자이언츠|위즈|다이노스|라이온즈|랜더스|이글스|트윈스)$/,""))}));
+ const grid = rs => pickTable(rs.map(r => ({label:r+"R",r})),cols,(row,c) => (by[row.r]?.[c.ab] || []).map(kboPickCell).join("<hr class=\"thin\">") || `<span class="muted">—</span>`,"라운드");
+ const hsCount = d.picks.filter(x => x.hsId).length;
+ return `
+<section class="card section" id="draft-kbo">
+<div class="card-title"><h2>${esc(d.title)} 결과</h2><span class="pill">${esc(d.date.replace(/-/g,"."))} · ${d.picks.length}명</span></div>
+<p class="note">${esc(d.summary)} ${esc(d.format)}.</p>
+${hsView ? note(`이 사이트의 고교 기록과 이름·출신교가 일치한 지명자는 ${hsCount}명입니다. 이름을 누르면 선수 화면으로 이동합니다.`) : ""}
+<h3>1라운드</h3>
+${grid([1])}
+<details class="detail-box"><summary><strong>2~11라운드 전체 보기</strong><span class="detail-btn">상세</span></summary>
+<div style="padding:0 14px 14px">${grid(rounds.filter(r => r > 1))}</div></details>
+${draftSources(d.sources)}
+</section>`;
+}
+
+function npbDraftCard() {
+ const d = db.drafts?.npb;
+ if (!d?.picks?.length) return "";
+ const reg = d.picks.filter(x => !x.dev), dev = d.picks.filter(x => x.dev);
+ const cols = NPB_DRAFT_TEAMS.map(ab => ({ab,label:esc(NPB_TEAM_JA[ab])}));
+ const cell = list => (row,c) => {
+  const x = list.find(y => y.team === c.ab && y.round === row.r);
+  return x ? `<span class="player-name">${esc(x.name)}</span><br><small class="muted">${esc(x.from.replace(/\(.*\)$/,""))} · ${esc(x.pos)} · ${esc(x.type)}</small>` : `<span class="muted">—</span>`;
+ };
+ const maxR = list => Math.max(...list.map(x => x.round));
+ const rows = n => Array.from({length:n},(_,i) => ({label:(i+1)+"순위",r:i+1}));
+ return `
+<section class="card section" id="draft-npb">
+<div class="card-title"><h2>${esc(d.title)} 결과</h2><span class="pill">${esc(d.date.replace(/-/g,"."))} · 정식 ${reg.length}명 · 육성 ${dev.length}명</span></div>
+<p class="note">${esc(d.summary)}</p>
+<h3>1순위 지명</h3>
+${pickTable(rows(1),cols,cell(reg),"순위")}
+<details class="detail-box"><summary><strong>정식 지명 전체 (2순위 이하)</strong><span class="detail-btn">상세</span></summary>
+<div style="padding:0 14px 14px">${pickTable(rows(maxR(reg)).slice(1),cols,cell(reg),"순위")}</div></details>
+<details class="detail-box"><summary><strong>육성 지명 ${dev.length}명</strong><span class="detail-btn">상세</span></summary>
+<div style="padding:0 14px 14px">${pickTable(rows(maxR(dev)),cols,cell(dev),"육성")}</div></details>
+${note("이름은 일본어 원문 표기입니다. 출신 구분(고교·대학·사회인·독립리그)은 소속 표기로 분류했습니다.")}
+${draftSources(d.sources)}
+</section>`;
+}
+
+function mlbDraftCard() {
+ const d = db.drafts?.mlb, m = db.draftMlb;
+ if (!m?.picks?.length) return d ? `<section class="card section"><div class="card-title"><h2>${esc(d.title)} 결과</h2></div>${note("MLB 드래프트 전체 명단은 다음 자동 수집 때 MLB Stats API에서 받아 표시합니다.")}<p class="note">${esc(d.summary)}</p>${draftSources(d.sources)}</section>` : "";
+ const r1 = m.picks.filter(x => x.r === "1");
+ const row = x => {
+  const t = teamOf("mlb",x.t);
+  const diff = x.rank && x.n ? x.rank - x.n : null;
+  return `<tr><td>${fmt(x.n)}</td><td class="left">${esc(x.rl || (x.r + "R"))}</td><td class="left">${esc(t.ko || x.t)}</td><td class="left"><span class="player-name">${esc(x.name)}</span><br><small class="muted">${esc(x.school)}${x.cls ? " · " + esc(CLS_KO[x.cls] || x.cls) : ""}</small></td><td class="left">${esc(MLB_POS_KO[x.pos] || x.pos)}</td><td>${x.rank ? fmt(x.rank) : "순위 밖"}</td><td>${diff === null ? "—" : diff > 0 ? "+" + diff : diff}</td><td>${x.bonus ? "$" + (x.bonus/1e6).toFixed(2) + "M" : "—"}</td></tr>`;
+ };
+ const table = rows => `<div class="table-wrap" tabindex="0"><table><thead><tr><th>순번</th><th class="left">라운드</th><th class="left">구단</th><th class="left">선수 · 출신</th><th class="left">포지션</th><th>파이프라인 순위</th><th>순위−순번</th><th>계약금</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
+ const roundsOrder = [...new Set(m.picks.map(x => x.r))];
+ return `
+<section class="card section" id="draft-mlb">
+<div class="card-title"><h2>${esc(d?.title || m.year + " MLB 드래프트")} 결과</h2><span class="pill">${d?.date ? esc(d.date.replace(/-/g,".")) + " · " : ""}${m.picks.length}명</span></div>
+${d?.summary ? `<p class="note">${esc(d.summary)}</p>` : ""}
+<h3>1라운드</h3>
+${table(r1)}
+${note("파이프라인 순위는 지명 전 MLB Pipeline 드래프트 유망주 순위입니다. 순위−순번이 +이면 예상보다 일찍(높게) 뽑힌 것이고, −이면 순위보다 늦게 뽑힌 것입니다. 계약금은 MLB Stats API에 기록된 값이며 미계약은 —로 표시합니다.")}
+<details class="detail-box"><summary><strong>전체 ${m.picks.length}명 라운드별 보기</strong><span class="detail-btn">상세</span></summary>
+<div style="padding:0 14px 14px">${roundsOrder.filter(r => r !== "1").map(r => {
+ const rs = m.picks.filter(x => x.r === r);
+ return `<details class="section"><summary>${esc(rs[0].rl || r + "라운드")} · ${rs.length}명</summary>${table(rs)}</details>`;
+}).join("")}</div></details>
+${mlbDraftAnalysis(m)}
+${draftSources([...(d?.sources || []),{label:m.sourceLabel,url:m.source}])}
+</section>`;
+}
+
+function mlbDraftAnalysis(m) {
+ const ranked = m.picks.filter(x => x.rank && x.n);
+ const top = (k) => m.picks.filter(x => x.n <= k);
+ const within = (k,w) => top(k).filter(x => x.rank && x.rank <= w).length;
+ const steals = ranked.filter(x => x.n - x.rank >= 30).sort((a,b) => (b.n - b.rank) - (a.n - a.rank)).slice(0,5);
+ const reaches = ranked.filter(x => x.n <= 40 && x.rank - x.n >= 15).sort((a,b) => (b.rank - b.n) - (a.rank - a.n)).slice(0,5);
+ const li = x => `<li>${esc(x.name)} (${esc(teamOf("mlb",x.t).ko || x.t)}) · 파이프라인 ${x.rank}위 → 전체 ${x.n}순위</li>`;
+ return `<div class="section"><h3>전문가 순위와 실제 지명 비교</h3>
+<ul>
+<li>전체 1~10순위 지명자 중 파이프라인 Top 10 안의 선수: ${within(10,10)}명</li>
+<li>1라운드(${m.picks.filter(x => x.r === "1").length}명) 지명자 중 파이프라인 Top 30 안의 선수: ${m.picks.filter(x => x.r === "1" && x.rank && x.rank <= 30).length}명</li>
+</ul>
+${reaches.length ? `<p class="small"><strong>순위보다 일찍 뽑힌 선수(전체 40순위 이내)</strong></p><ul>${reaches.map(li).join("")}</ul>` : ""}
+${steals.length ? `<p class="small"><strong>순위보다 30순번 이상 늦게 뽑힌 선수</strong></p><ul>${steals.map(li).join("")}</ul>` : ""}
+</div>`;
+}
+
+// 사이트 고교 티어 ↔ 실제 KBO 지명 분석 (화면에서 바로 계산)
+function hsDraftAnalysis() {
+ const d = db.drafts?.kbo;
+ if (!d?.picks?.length) return "";
+ const hs = db.players.filter(p => p.league === "hs");
+ const seniors = hs.filter(p => (db.hsDetails[p.id]?.grade || p.age) === 3);
+ const drafted = d.picks.filter(x => x.hsId).map(x => ({x,p:hs.find(p => p.id === x.hsId)})).filter(o => o.p);
+ const tiers = ["elite","ace","regular","squad"];
+ const tierName = k => ({elite:LCFG.hs.elite,ace:"팀 핵심",regular:"주전",squad:"출전 기록 적음"})[k];
+ const rowsT = tiers.filter(k => seniors.some(p => p.tier.key === k)).map(k => {
+  const pool = seniors.filter(p => p.tier.key === k);
+  const got = drafted.filter(o => o.p.tier.key === k);
+  const avg = got.length ? got.reduce((s,o) => s + o.x.overall,0) / got.length : null;
+  return `<tr><th class="left">${esc(tierName(k))}</th><td>${pool.length}</td><td>${got.length}</td><td>${pool.length ? fmt(got.length / pool.length * 100) + "%" : "—"}</td><td>${got.filter(o => o.x.round === 1).length}</td><td>${avg === null ? "—" : fmt(avg,1)}</td></tr>`;
+ }).join("");
+ // 스피어만 순위상관: 사이트 WAR 순위(고교 전체) vs 전체 순번
+ const pairs = drafted.filter(o => finite(o.p.rank));
+ const rk = arr => { const s = arr.map((v,i) => [v,i]).sort((a,b) => a[0]-b[0]); const r = Array(arr.length); s.forEach(([,i],j) => r[i] = j + 1); return r; };
+ let rho = null;
+ if (pairs.length > 4) {
+  const a = rk(pairs.map(o => o.p.rank)), b = rk(pairs.map(o => o.x.overall)), n = pairs.length;
+  rho = 1 - 6 * a.reduce((s,v,i) => s + (v - b[i]) ** 2,0) / (n * (n * n - 1));
+ }
+ const r1 = d.picks.filter(x => x.round === 1);
+ const r1rows = r1.map(x => {
+  const p = x.hsId && hs.find(q => q.id === x.hsId);
+  return `<tr><td>${x.overall}</td><td class="left">${p ? playerLink(p) : esc(x.name)}</td><td class="left">${esc(teamOf("kbo",x.team).ko)}</td><td class="left">${p ? tierBadge(p) : '<span class="muted">기록 없음</span>'}</td><td>${p && finite(p.rank) ? fmt(p.rank) + "위" : "—"}</td><td>${p ? fmt(p.war,1) : "—"}</td></tr>`;
+ }).join("");
+ const missed = seniors.filter(p => p.tier.key === "elite" && !draftOf(p)).sort((a,b) => a.rank - b.rank).slice(0,10);
+ const late = drafted.filter(o => o.x.round <= 3 && ["regular","squad"].includes(o.p.tier.key)).sort((a,b) => a.x.overall - b.x.overall);
+ const memo = d.analysis || [];
+ return `
+<section class="card section" id="draft-analysis">
+<div class="card-title"><h2>사이트 티어 vs 실제 드래프트</h2><span class="pill">고교 3학년 · 추정 WAR 기준</span></div>
+${memo.length ? `<h3>분석 기록</h3><ul>${memo.map(s => `<li>${esc(s)}</li>`).join("")}</ul>` : ""}
+<h3>티어별 지명률</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th class="left">사이트 티어</th><th>3학년 수</th><th>지명</th><th>지명률</th><th>1라운드</th><th>평균 순번</th></tr></thead><tbody>${rowsT}</tbody></table></div>
+${note(`이름·출신교가 일치한 고교 지명자 ${drafted.length}명 기준입니다.${rho === null ? "" : ` 사이트 WAR 순위와 실제 지명 순번의 순위상관(스피어만)은 ${rho.toFixed(2)}입니다. 1에 가까울수록 사이트 순위대로 뽑혔다는 뜻이고, 0에 가까우면 관계가 거의 없다는 뜻입니다.`}`)}
+<h3>1라운드 지명자의 사이트 평가</h3>
+<div class="table-wrap" tabindex="0"><table><thead><tr><th>순번</th><th class="left">선수</th><th class="left">구단</th><th class="left">사이트 티어</th><th>고교 WAR 순위</th><th>추정 WAR</th></tr></thead><tbody>${r1rows}</tbody></table></div>
+${missed.length ? `<h3>사이트 상위권인데 KBO 지명을 받지 않은 3학년</h3><ul>${missed.map(p => `<li>${playerLink(p)} · ${esc(teamOf("hs",p.team).ko)} · WAR ${fmt(p.war,1)} (${fmt(p.rank)}위)</li>`).join("")}</ul>${note("미국 진출·대학 진학 등으로 드래프트에 나서지 않은 선수가 섞여 있을 수 있습니다.")}` : ""}
+${late.length ? `<h3>사이트 평가는 낮았지만 3라운드 안에 뽑힌 선수</h3><ul>${late.map(o => `<li>${playerLink(o.p)} · ${esc(kboPickLabel(o.x,false))} · ${esc(o.p.tier.label)}, WAR ${fmt(o.p.war,1)}</li>`).join("")}</ul>` : ""}
+${note("사이트 티어는 고교 대회 기록으로 계산한 추정 WAR만 반영합니다. 구속·체격·부상 이력·포지션 희소성·투타 겸업 잠재력처럼 스카우트가 보는 요소는 들어가지 않으므로, 차이가 나는 것 자체가 정상입니다.")}
+</section>`;
+}
+
+// ---- 전문가 유망주 순위 ----
+function gradeLine(g) {
+ return Object.entries(g || {}).map(([k,v]) => `${GRADE_KO[k] || k} ${v}`).join(" · ");
+}
+function pipelineSummary(x) {
+ const g = x.grades || {}, pit = /HP$/.test(x.pos);
+ const tools = Object.entries(g).filter(([k]) => k !== "OVR");
+ const strong = tools.filter(([,v]) => v >= 60).sort((a,b) => b[1]-a[1]).map(([k,v]) => `${GRADE_KO[k] || k} ${v}`);
+ const weak = tools.filter(([,v]) => v <= 40).map(([k,v]) => `${GRADE_KO[k] || k} ${v}`);
+ const ovr = g.OVR;
+ const ovrText = ovr >= 65 ? "올스타급 주전으로 클 수 있는 최상위 유망주" : ovr >= 60 ? "주전 이상을 기대하는 유망주" : ovr >= 55 ? "메이저리그 주전·로테이션 진입을 노리는 유망주" : "메이저리그 로스터 진입이 목표인 유망주";
+ const posKo = x.pos.split("/").map(s => MLB_POS_KO[s] || s).join("·");
+ const s1 = `${teamOf("mlb",x.team).ko || x.team} 소속 ${posKo}(${x.age}세). 종합 ${ovr}등급으로 평가받는 ${ovrText}다.`;
+ const s2 = strong.length ? `플러스 등급(60 이상) ${pit ? "구종·제구" : "툴"}: ${strong.join(", ")}.` : `60 이상 플러스 툴 없이 고르게 평균 이상(50~55) 평가를 받는다.`;
+ const s3 = weak.length ? `보완 과제(40 이하): ${weak.join(", ")}.` : "";
+ const s4 = x.eta ? `빅리그 도착 예상 시점(ETA)은 ${x.eta}년이다.` : "";
+ return [s1,s2,s3,s4].filter(Boolean).join(" ");
+}
+function prosRow(rankLabel,nameHTML,meta,result,detail) {
+ return `<details class="detail-box pros-row"><summary><span class="pros-rank">${esc(rankLabel)}</span><span class="pros-main">${nameHTML}<br><small class="muted">${meta}</small></span>${result ? `<span class="pros-result">${result}</span>` : ""}<span class="detail-btn">상세</span></summary><div class="pros-detail">${detail}</div></details>`;
+}
+function sourceHead(src) {
+ return `<div class="pros-source"><strong>${esc(src.outlet)}</strong> · ${esc(src.title)} · ${esc(String(src.date).replace(/-/g,"."))} ${external(src.url,"원문 보기")}</div><p class="note">${esc(src.about)}</p>`;
+}
+
+function mlbProspectsCard() {
+ const src = (db.prospects.mlb || [])[0];
+ if (!src) return "";
+ const site = new Map(db.players.filter(p => p.league === "mlb").map(p => [normName(p.name),p]));
+ const row = x => {
+  const p = site.get(normName(x.name));
+  const dr = db.draftIdx?.mlbDraftByName?.[normName(x.name)];
+  const nameHTML = p ? playerLink(p) : `<span class="player-name">${esc(x.name)}</span>`;
+  const meta = `${esc(teamOf("mlb",x.team).ko || x.team)} · ${esc(x.pos.split("/").map(s => MLB_POS_KO[s] || s).join("·"))} · ${x.age}세 · ETA ${x.eta}`;
+  const detail = `<p>${esc(pipelineSummary(x))}</p>
+<p class="small"><strong>스카우팅 등급 (20-80)</strong> ${esc(gradeLine(x.grades))}</p>
+${dr ? `<p class="small"><strong>${db.draftMlb.year} 드래프트</strong> 전체 ${dr.n}순위로 지명${dr.rank ? ` (지명 전 드래프트 순위 ${dr.rank}위)` : ""}</p>` : ""}
+${p ? `<p class="small">${esc(db.meta.season)}시즌 메이저리그 기록이 있어 선수 화면에서 볼 수 있습니다.</p>` : ""}
+<p class="small">${external(src.url,"MLB Pipeline 원문 리포트")}</p>`;
+  return prosRow(`${x.rank}위`,nameHTML,meta,`<span class="pill">종합 ${x.grades?.OVR ?? "—"}</span>`,detail);
+ };
+ const items = src.items || [];
+ return `
+<section class="card section" id="prospects-mlb">
+<div class="card-title"><h2>전문가 유망주 순위</h2><span class="pill">MLB Pipeline Top 100</span></div>
+${sourceHead(src)}
+<div class="pros-list">${items.slice(0,20).map(row).join("")}</div>
+<details class="section"><summary>21~${items.length}위 보기</summary><div class="pros-list">${items.slice(20).map(row).join("")}</div></details>
+</section>`;
+}
+
+function npbProspectsCard() {
+ const src = (db.prospects.npb || [])[0];
+ if (!src) return "";
+ const items = src.items || [];
+ const res = x => db.draftIdx?.npbByName?.[normName(x.name)];
+ const hit = items.filter(res).length;
+ const row = x => {
+  const r = res(x);
+  const result = r ? `<span class="pill">${esc(npbPickLabel(r))}</span>` : `<span class="pill muted">미지명</span>`;
+  const detail = `<p class="small"><strong>항목 평가</strong> ${esc(gradeLine(x.grades))}</p>
+<p class="small"><strong>예상 지명</strong> ${esc(x.proj)} · <strong>실제</strong> ${r ? esc(npbPickLabel(r)) + (r.dev ? "" : " (정식)") : "지명되지 않음"}</p>
+<p class="small">${esc(x.bt)} · ${esc(x.pos)}. 등급은 S(최상)·A·B·C 순입니다.</p>
+<p class="small">${external(src.url,"원문 랭킹 보기")}</p>`;
+  return prosRow(`${x.rank}위`,`<span class="player-name">${esc(x.name)}</span>`,`${esc(x.school)} · ${esc(x.pos)}`,result,detail);
+ };
+ return `
+<section class="card section" id="prospects-npb">
+<div class="card-title"><h2>전문가 유망주 순위</h2><span class="pill">고교생 드래프트 기대도 Best 40</span></div>
+${sourceHead(src)}
+${note(`랭킹 40명 중 ${hit}명이 실제로 지명됐습니다(정식·육성 포함).`)}
+<div class="pros-list">${items.slice(0,15).map(row).join("")}</div>
+<details class="section"><summary>16~${items.length}위 보기</summary><div class="pros-list">${items.slice(15).map(row).join("")}</div></details>
+</section>`;
+}
+
+function kboProspectsCard() {
+ const list = db.prospects.kbo || [];
+ if (!list.length) return "";
+ const hsBy = new Map(db.players.filter(p => p.league === "hs").map(p => [p.name + "|" + teamOf("hs",p.team).ko,p]));
+ return `
+<section class="card section" id="prospects-kbo">
+<div class="card-title"><h2>전문가 유망주 평가 · 모의 지명</h2><span class="pill">2027 KBO 드래프트 전</span></div>
+${note("국내에는 MLB Pipeline처럼 정기적으로 공개되는 번호 순위가 없어, 드래프트 전 해설위원·기자·구단 스카우트의 공개 평가를 기사 단위로 모았습니다. 각 항목의 상세 내용은 원문을 요약한 것이며, 실제 지명 결과를 함께 붙였습니다.")}
+${list.map(src => `
+<div class="section">${sourceHead(src)}
+<div class="pros-list">${(src.items || []).map(x => {
+ const pick = kboPickFor(x.name,x.school);
+ const p = hsBy.get(x.name + "|" + x.school) || (pick?.hsId && db.players.find(q => q.id === pick.hsId));
+ const result = pick ? `<span class="pill">${esc(kboPickLabel(pick,false))}</span>` : `<span class="pill muted">KBO 미지명</span>`;
+ const detail = `<p>${esc(x.note)}</p><p class="small"><strong>실제 결과</strong> ${pick ? esc(kboPickLabel(pick)) : "KBO 드래프트에서 지명되지 않음"}</p>${p ? `<p class="small">사이트 평가: ${tierBadge(p)} 추정 WAR ${fmt(p.war,1)} (고교 ${fmt(p.rank)}위)</p>` : ""}<p class="small">${external(src.url,"원문 기사 보기")}</p>`;
+ return prosRow(x.label,p ? playerLink(p) : `<span class="player-name">${esc(x.name)}</span>`,`${esc(x.school)} · ${esc(x.pos)}`,result,detail);
+}).join("")}</div></div>`).join("")}
+</section>`;
+}
+
+function prospectsCard(l) {
+ if (l === "mlb") return mlbProspectsCard();
+ if (l === "npb") return npbProspectsCard();
+ if (l === "kbo" || l === "hs") return kboProspectsCard();
+ return "";
+}
+function draftSection(l) {
+ if (l === "kbo") return kboDraftCard(false);
+ if (l === "hs") return kboDraftCard(true) + hsDraftAnalysis();
+ if (l === "mlb") return mlbDraftCard();
+ if (l === "npb") return npbDraftCard();
+ return "";
+}
+
 function renderLeague(l) {
 const ts = db.teams[l];
 const official = ts.filter(t => t.hasMeta);
@@ -2060,6 +2416,8 @@ ${ts.length ? standings : empty(`${leagueName(l)} 데이터가 아직 준비되�
 
 ${ts.length ? allStarCard(l) : ""}
 
+${prospectsCard(l)}
+
 <section class="section">
 <div class="section-head">
 <h2>${l === "hs" ? "학교 살펴보기" : "구단 살펴보기"}</h2>
@@ -2087,7 +2445,9 @@ best
 </article>`;
 }).join("")}
 </div>
-</section>`;
+</section>
+
+${draftSection(l)}`;
 }
 
 function recommendLineup(players,l) {
@@ -2365,7 +2725,7 @@ return db.editorial.season===db.meta.season && e && (!e.signature||e.signature==
 function fillWords(text,values) { return String(text||'').replace(/\{([A-Za-z]+)\}/g,(_,k)=>values[k]??'—'); }
 function templateText(p,key) {
 const h=p.h||{},q=p.p||{};
-const values={name:p.name,team:teamOf(p.league,p.team).ko,season:db.meta.season,PA:fmt(h.PA),AVG:rate(h.AVG),OPS:rate(h.OPS),HR:fmt(h.HR),SB:fmt(h.SB),IP:innings(q.outs),ERA:fmt(q.ERA,2),SO:fmt(q.SO),G:fmt(q.G),RBI:fmt(h.RBI),OBP:rate(h.OBP),SLG:rate(h.SLG),SV:fmt(q.SV),HLD:fmt(q.HLD),K9:fmt(divide((q.SO||0)*9,q.IP),2)};
+const values={WAR:fmt(p.war,1),RANK:finite(p.rank)?fmt(p.rank):'—',warName:warLabel(p.league),scope:p.league==='hs'?'고교 전체':'리그',name:p.name,team:teamOf(p.league,p.team).ko,season:db.meta.season,PA:fmt(h.PA),AVG:rate(h.AVG),OPS:rate(h.OPS),HR:fmt(h.HR),SB:fmt(h.SB),IP:innings(q.outs),ERA:fmt(q.ERA,2),SO:fmt(q.SO),G:fmt(q.G),RBI:fmt(h.RBI),OBP:rate(h.OBP),SLG:rate(h.SLG),SV:fmt(q.SV),HLD:fmt(q.HLD),K9:fmt(divide((q.SO||0)*9,q.IP),2)};
 return fillWords(db.editorial.templates?.[key],values);
 }
 function recordSources(p) {
@@ -2473,7 +2833,24 @@ return p.p.IP<20?'smallPitcher':p.p.IP>=100?'starter':p.league!=='hs'&&(p.p.SV>=
 function oneLine(p,role) {
 return writtenIntro(p)?.text||templateText(p,introKind(p)+'Body');
 }
-function introTitle(p) { return writtenIntro(p)?.title||templateText(p,introKind(p)+'Title'); }
+function introTitle(p) {
+const grade = p.league === "hs" ? (db.hsDetails[p.id]?.grade || p.age) : null;
+const parts = [p.tier?.label, prospectTag(p), posText(p).replace(/ · /g,"·")].filter(Boolean);
+return parts.join(" · ") + " · " + (grade ? grade + "학년 " : "") + p.name;
+}
+function introTags(p) {
+const tags = [];
+const d = draftOf(p);
+if (d) tags.push(`<a class="pill" href="#hs">${esc(kboPickLabel(d))}</a>`);
+const pipe = pipelineOf(p);
+if (pipe) tags.push(`<span class="pill">MLB Pipeline Top 100 ${pipe.rank}위 · 종합 ${pipe.grades?.OVR ?? "—"} · ETA ${pipe.eta}</span>`);
+const md = p.league === "mlb" && db.draftIdx?.mlbDraftByName?.[normName(p.name)];
+if (md) tags.push(`<span class="pill">${db.draftMlb.year} MLB 드래프트 전체 ${md.n}순위</span>`);
+return tags.length ? `<div class="intro-tags">${tags.join("")}</div>` : "";
+}
+function introParas(text) {
+return String(text || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => `<p class="intro-body">${esc(t)}</p>`).join("");
+}
 
 function detailCards(p,role) {
 const r = p[role];
@@ -2779,7 +3156,8 @@ db.editorial.ui?.scoreNote
 <h2>${esc(db.editorial.ui?.playerIntro)}</h2>
 </div>
 <h3 class="intro-title">${esc(introTitle(p))}</h3>
-<p class="intro-body">${esc(oneLine(p,role))}</p>
+${introTags(p)}
+${introParas(oneLine(p,role))}
 <details><summary>${esc(db.editorial.ui?.sources)}</summary><ul>${[...recordSources(p),...(writtenIntro(p)?.sources||[])].map(x=>`<li>${external(x.url,x.label)}</li>`).join("")}</ul></details>
 ${
 EST(p.league)

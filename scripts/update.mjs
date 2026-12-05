@@ -9,6 +9,7 @@ import { updateHS } from "./hs.mjs";
 import { analyzeHS } from "./hs-analysis.mjs";
 import { updateNews } from "./news.mjs";
 import { updateProfileMeta } from "./profile-meta.mjs";
+import { updateMLBDraft } from "./draft.mjs";
 
 const only = (process.env.ONLY || "").split(",").filter(Boolean); // e.g. ONLY=news,mlb
 const run = k => !only.length || only.includes(k);
@@ -80,6 +81,21 @@ await step("hs", async () => {
   w("hs_details.json", JSON.stringify(analysis.details));
   w("hs_games.json", JSON.stringify(analysis.games));
   status.ok.hs = `${h.hitLines.length} hitters, ${h.pitLines.length} pitchers, ${h.hsTeams.length} schools`;
+});
+
+// Draft results do not change after the draft: fetch only when missing (or ONLY=draft)
+await step("draft", async () => {
+  const year = SEASON;
+  const old = readJSON(D("draft_mlb.json"), null);
+  if (!only.includes("draft") && old?.year === year && old.picks?.length) { status.ok.draft = `kept ${old.picks.length} picks`; return; }
+  let d;
+  try { d = await updateMLBDraft(year); }
+  catch (e) {
+    if (old?.picks?.length) { status.ok.draft = `kept ${old.year} (${year} not available yet)`; return; }
+    d = await updateMLBDraft(year - 1);
+  }
+  w("draft_mlb.json", JSON.stringify(d));
+  status.ok.draft = `${d.picks.length} MLB picks`;
 });
 
 let news = prevNews;
