@@ -3643,6 +3643,7 @@ updateSearch();
 });
 
 window.addEventListener("hashchange",() => {
+closeGloss();
 state.profileRole = "hit";
 render();
 window.scrollTo({top:0,behavior:"instant"});
