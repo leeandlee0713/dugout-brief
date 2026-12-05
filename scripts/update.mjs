@@ -65,6 +65,7 @@ await step("hs", async () => {
   const h = await updateHS({ hsCache });
   w("hs_hit.txt", lines(h.hitLines)); w("hs_pit.txt", lines(h.pitLines));
   meta.hsTeams = h.hsTeams; meta.hsTournaments = h.tournaments;
+  meta.hsWeekend = h.weekend; meta.hsElo = h.eloRows; meta.hsNational = h.national;
   status.ok.hs = `${h.hitLines.length} hitters, ${h.pitLines.length} pitchers, ${h.hsTeams.length} schools`;
 });
 

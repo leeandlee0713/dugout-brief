@@ -64,6 +64,86 @@ const HK = ["경기수", "타석", "타수", "득점", "총안타", "2루타", "
 const PK = ["경기수", "승", "패", "이닝", "피안타", "피홈런", "볼넷", "사구", "탈삼진", "자책점"];
 const POSHS = { 투수: "P", 포수: "C", 내야수: "IF", 외야수: "OF", "1루수": "1B", "2루수": "2B", "3루수": "3B", 유격수: "SS", 좌익수: "LF", 중견수: "CF", 우익수: "RF" };
 
+
+// ---------- games (calendar + box score) → Elo, national results ----------
+async function hsGames(hsCache) {
+  hsCache.games ||= {};      // game_idx → {d, a, b, as, bs, t, r}
+  hsCache.months ||= {};     // "YYYY-M" → fetchedAt
+  const nowMonth = new Date(NOW + 9 * 3600e3).getUTCMonth() + 1;
+  let boxes = 0;
+  for (let m = 1; m <= 12; m++) {
+    const key = `${SEASON}-${m}`;
+    const done = hsCache.months[key] && (SEASON < new Date(NOW).getUTCFullYear() || m < nowMonth - 1);
+    if (done) continue;
+    let html = "";
+    try { ({ text: html } = await getText(`${KS}/game/calendar?month=${m}&year=${SEASON}&kind_cd=31`)); } catch (e) { log("HS calendar", m, e.message); continue; }
+    for (const li of html.matchAll(/box_score\?game_idx=(\d+)[^"]*">([\s\S]*?)<\/a>/g)) {
+      const id = li[1], body = li[2];
+      const sc = [...body.matchAll(/class="score">\s*(\d+)\s*</g)].map(x => +x[1]);
+      if (sc.length !== 2) continue; // not played yet
+      const g = hsCache.games[id] ||= { as: sc[0], bs: sc[1] };
+      if (!g.t) {
+        try {
+          const { text: bx } = await getText(`${KS}/game/box_score?game_idx=${id}`);
+          g.t = strip(bx.match(/property="og:title" content="([^"]*)"/)?.[1] || "");
+          const desc = strip(bx.match(/property="og:description" content="([^"]*)"/)?.[1] || "");
+          const dm = desc.match(/^(\d{4}\.\d\d\.\d\d)\/\S+\s+(.+?)\s+(.+?)\s+vs\s+(.+)$/);
+          if (dm) { g.d = dm[1]; g.a = dm[3].trim(); g.b = dm[4].trim(); }
+          const txt = strip(bx);
+          g.r = txt.match(/\d\d:\d\d \/ [^/]+ \/ (\S+)/)?.[1] || "";
+          const sm = txt.match(/(\S+)\s+(?:승|패|무)\s+(\d+)\s+(\S+)\s+(?:승|패|무)\s+(\d+)/);
+          if (sm) { g.a = sm[1]; g.as = +sm[2]; g.b = sm[3]; g.bs = +sm[4]; }
+          if (!g.d) g.d = txt.match(/(\d{4}\.\d\d\.\d\d) \d\d:\d\d/)?.[1] || "";
+          boxes++;
+          await sleep(100);
+        } catch (e) { log("HS box", id, e.message); }
+      }
+    }
+    hsCache.months[key] = NOW;
+    await sleep(150);
+  }
+  log("HS games", Object.keys(hsCache.games).length, "new boxes", boxes);
+  return boxes;
+}
+
+function elo(games) {
+  const R = {}, rec = {};
+  const list = Object.entries(games).filter(([, g]) => g.a && g.b && g.d).sort((x, y) => x[1].d.localeCompare(y[1].d) || +x[0] - +y[0]);
+  for (const [, g] of list) {
+    const ra = R[g.a] ?? 1500, rb = R[g.b] ?? 1500;
+    const ea = 1 / (1 + 10 ** ((rb - ra) / 400));
+    const sa = g.as > g.bs ? 1 : g.as < g.bs ? 0 : 0.5;
+    const margin = Math.abs(g.as - g.bs);
+    const mult = Math.log(margin + 1) * (2.2 / ((sa === 1 ? ra - rb : rb - ra) * 0.001 + 2.2)); // 점수 차 보정 (FiveThirtyEight 방식)
+    const k = 24 * (/결승|준결승|8강/.test(g.r || "") ? 1.25 : 1) * Math.max(0.6, mult || 0.6);
+    R[g.a] = ra + k * (sa - ea);
+    R[g.b] = rb + k * ((1 - sa) - (1 - ea));
+    for (const [t, w] of [[g.a, sa], [g.b, 1 - sa]]) {
+      const o = rec[t] ||= { g: 0, w: 0, l: 0, d: 0, rs: 0, ra: 0, last: "" };
+      o.g++; if (w === 1) o.w++; else if (w === 0) o.l++; else o.d++;
+      o.rs += t === g.a ? g.as : g.bs; o.ra += t === g.a ? g.bs : g.as; o.last = g.d;
+    }
+  }
+  return { R, rec };
+}
+
+function nationalResults(games) {
+  const by = {};
+  for (const g of Object.values(games)) {
+    if (!g.t || /주말리그/.test(g.t) && !/왕중왕전/.test(g.t)) continue;
+    (by[g.t] ||= []).push(g);
+  }
+  const out = [];
+  for (const [name, gs] of Object.entries(by)) {
+    const win = g => g.as > g.bs ? g.a : g.b, lose = g => g.as > g.bs ? g.b : g.a;
+    const fin = gs.filter(g => /^결승/.test(g.r)).sort((a, b) => b.d.localeCompare(a.d))[0];
+    const semis = gs.filter(g => /준결승/.test(g.r)).map(lose);
+    const dates = gs.map(g => g.d).filter(Boolean).sort();
+    out.push({ name, champ: fin ? win(fin) : "", runner: fin ? lose(fin) : "", semis, games: gs.length, from: dates[0] || "", to: dates[dates.length - 1] || "" });
+  }
+  return out.sort((a, b) => (b.to || "").localeCompare(a.to || ""));
+}
+
 export async function updateHS({ hsCache }) {
   hsCache.t ||= {};
   hsCache.roster ||= {};
@@ -154,6 +234,26 @@ export async function updateHS({ hsCache }) {
     const top = c.team.slice(0, 1).map(t => t.team.replace(/^\d+/, "").trim())[0] || "";
     return { name: l.name, teams: c.team.length, leader: top };
   });
+  // weekend leagues by region (from tournament team records)
+  const weekend = [];
+  for (const l of ligs) {
+    const m = l.name.match(/주말리그\s*(전반기|후반기)\s*\(([^)]+)\)/);
+    const c = hsCache.t[l.id];
+    if (!m || !c?.team?.length) continue;
+    weekend.push({ half: m[1], region: m[2], name: l.name, rows: c.team.map(t => ({ ko: t.team.replace(/^\d+/, "").trim(), ab: t.club ? code(t.club) : "", g: num(t.rec["경기수"]), w: num(t.rec["승"]), l: num(t.rec["패"]), d: num(t.rec["무"]) })) });
+  }
+  let newBoxes = 0;
+  try { newBoxes = await hsGames(hsCache); } catch (e) { log("HS games", e.message); }
+  const { R, rec } = elo(hsCache.games || {});
+  const nameToAb = {};
+  for (const t of hsTeams) nameToAb[t.ko] = t.ab;
+  const eloRows = Object.entries(R).map(([ko, r]) => ({ ko, ab: nameToAb[ko] || "", elo: Math.round(r), ...rec[ko] }))
+    .filter(x => x.g >= 5).sort((a, b) => b.elo - a.elo);
+  for (const t of hsTeams) {
+    const e = eloRows.find(x => x.ko === t.ko);
+    if (e) Object.assign(t, { elo: e.elo, g: e.g, w: e.w, l: e.l, d: e.d });
+  }
+  const national = nationalResults(hsCache.games || {});
   log("HS fetched tournaments", fetched, "rosters", rf, "hitters", hitLines.length, "pitchers", pitLines.length);
-  return { hitLines, pitLines, hsTeams, tournaments, changed: fetched > 0 || rf > 0 };
+  return { hitLines, pitLines, hsTeams, tournaments, weekend, eloRows, national, changed: fetched > 0 || rf > 0 || newBoxes > 0 };
 }

@@ -657,8 +657,8 @@ table.allstar th[scope=row]{white-space:nowrap}
 <p>KBO 타자 추정 WAR=(wRAA+포지션 보정×PA/600+20×PA/600)/10. 600타석당 포지션 보정은 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5런입니다. 복수 포지션은 첫 번째 식별 가능 포지션을 적용하며, 미분류 포지션은 0런을 적용합니다. 실제 수비·주루 기여는 별도로 반영하지 않습니다.</p>
 <p>KBO 투수: ERA=ER×9/IP, WHIP=(H+BB)/IP, K/9=SO×9/IP. FIP=(13×HR+3×(BB+HBP)−2×SO)/IP+C. C는 입력된 전체 투수의 리그 ERA와 리그 FIP가 일치하도록 보정합니다. 추정 WAR는 선발((리그 ERA+1.0−FIP)×IP/9)/9.5, 구원((리그 ERA+0.6−FIP)×IP/9)/9.5입니다. 선발은 G&gt;0이고 GS≥G/2인 투수입니다.</p>
 <p>MLB WAR·wRC+·FIP는 제공된 값을 사용합니다. MLB 이닝 185.1은 185⅓이닝, KBO 이닝 162.333은 약 162⅓이닝으로 해석하고 화면에는 아웃카운트에 맞춰 표기합니다. KBO 팀 OPS는 원시 기록을 합산해 계산하며, MLB 팀 OPS는 타석 가중 평균인 근사값입니다. MLB 팀 ERA는 이닝 가중 평균입니다.</p>
-<p>티어는 투타 통합 WAR 순위 기준입니다. 리그 상위 4%(인원수 올림)는 KBO 국대 레벨·MLB 올스타 레벨, 그다음 팀 내 1·2위이면서 WAR≥2는 팀 에이스, 그다음 PA≥350 또는 GS≥15 또는 구원 G≥45는 주전, 나머지는 스쿼드 멤버입니다. 동률은 선수 식별자 순으로 구분합니다. 투타 겸업 선수는 타격·투구 WAR를 합산합니다. 티어는 실제 대표 선발 여부를 뜻하지 않습니다.</p>
-<p>모든 순위와 백분위는 제공된 파일의 선수만을 기준으로 합니다. 홈의 기간 선택은 브리핑과 관찰 목록에만 적용되며 선수 순위는 시즌 누적입니다. 규정 타석은 KBO 446·NPB 443·MLB 502·고교 40, 규정 이닝은 KBO 144·NPB 143·MLB 162·고교 20입니다. 누락된 파일이나 선수는 계산 범위를 축소합니다.</p>
+<p>티어는 투타 통합 WAR 순위 기준입니다. 리그 상위 4%(인원수 올림)는 KBO 국가대표급·MLB/NPB 올스타급·고교 청소년 대표급, 그다음 팀 내 1·2위이면서 WAR≥2는 팀 핵심, 그다음 PA≥350 또는 GS≥15 또는 구원 G≥45는 주전, 나머지는 백업입니다. 동률은 선수 식별자 순으로 구분합니다. 투타 겸업 선수는 타격·투구 WAR를 합산합니다. 티어는 실제 대표 선발 여부를 뜻하지 않습니다.</p>
+<p>모든 순위와 상위 % 비교는 수집된 선수만을 기준으로 합니다. 홈의 기간 선택은 브리핑과 관찰 목록에만 적용되며 선수 순위는 시즌 누적입니다. 규정 타석은 KBO 446·NPB 443·MLB 502·고교 40, 규정 이닝은 KBO 144·NPB 143·MLB 162·고교 20입니다. 누락된 파일이나 선수는 계산 범위를 축소합니다.</p>
 </details>
 <p>DUGOUT BRIEF · 경기를 놓쳐도, 흐름은 놓치지 않도록.</p>
 </footer>
@@ -702,16 +702,20 @@ maximumFractionDigits:d
 const rate = v => finite(v) ? v.toFixed(3).replace(/^0/,"") : "—";
 const LEAGUES = ["kbo","hs","mlb","npb"];
 const LCFG = {
-kbo:{name:"KBO",full:"KBO 리그",qPA:446,qIP:144,elite:"국대 레벨",regPA:350,regGS:15,regG:45,prospect:true},
+kbo:{name:"KBO",full:"KBO 리그",qPA:446,qIP:144,elite:"국가대표급",regPA:350,regGS:15,regG:45,prospect:true},
 hs:{name:"고교야구",full:"고교야구 (18세 이하)",qPA:40,qIP:20,elite:"청소년 대표급",regPA:40,regGS:4,regG:8,prospect:false},
-mlb:{name:"MLB",full:"메이저리그",qPA:502,qIP:162,elite:"올스타 레벨",regPA:350,regGS:15,regG:45,prospect:true},
-npb:{name:"NPB",full:"일본 프로야구",qPA:443,qIP:143,elite:"올스타 레벨",regPA:350,regGS:15,regG:45,prospect:true}
+mlb:{name:"MLB",full:"메이저리그",qPA:502,qIP:162,elite:"올스타급",regPA:350,regGS:15,regG:45,prospect:true},
+npb:{name:"NPB",full:"일본 프로야구",qPA:443,qIP:143,elite:"올스타급",regPA:350,regGS:15,regG:45,prospect:true}
 };
 const leagueName = l => LCFG[l]?.name || String(l).toUpperCase();
 const EST = l => l !== "mlb";
+const topText = pct => {
+const top = Math.max(1,Math.ceil(100 - pct));
+return top <= 50 ? `상위 ${top}%` : `하위 ${Math.max(1,Math.ceil(pct))}%`;
+};
 const ageText = p => p.league === "hs"
-? (finite(p.age) && p.age > 0 ? fmt(p.age) + "학년" : "학년 미제공")
-: finite(p.age) ? fmt(p.age) + "세" : "나이 미제공";
+? (finite(p.age) && p.age > 0 ? fmt(p.age) + "학년" : "학년 정보 없음")
+: finite(p.age) ? fmt(p.age) + "세" : "나이 정보 없음";
 const safeId = v => /^[A-Za-z0-9-]+$/.test(String(v ?? ""));
 
 const safeURL = v => {
@@ -818,6 +822,8 @@ metric:"AVG",
 newsLeague:"kbo",
 newsPeriod:"today",
 asMode:"all",
+hsHalf:"후반기",
+hsEloAll:false,
 level:"all",
 profileRole:"hit",
 search:{
@@ -853,7 +859,7 @@ $("#toast").textContent = "";
 }
 
 function dateText(v,full=false) {
-if (!v) return "기준 시각 미제공";
+if (!v) return "갱신 시각 확인 불가";
 const d = new Date(v);
 if (Number.isNaN(d.getTime())) return String(v);
 
@@ -1378,10 +1384,10 @@ label:LCFG[l].elite,
 order:0
 }
 : p.teamRank > 0 && p.teamRank <= 2 && p.war >= 2
-? {key:"ace",label:"팀 에이스",order:1}
+? {key:"ace",label:"팀 핵심",order:1}
 : regular
 ? {key:"regular",label:"주전",order:2}
-: {key:"squad",label:"스쿼드 멤버",order:3};
+: {key:"squad",label:"백업",order:3};
 });
 
 db.teams[l].forEach(t => {
@@ -1509,14 +1515,14 @@ return Array.isArray(a)
 
 function newsCards(items,preview=false) {
 if (!items.length) {
-return empty("등록된 뉴스가 없습니다. news.json을 확인하세요.");
+return empty("아직 수집된 뉴스가 없습니다.");
 }
 
 return items.map((n,i) => `
 <article class="news-item">
 <div class="news-meta">
 <span class="accent">${n.time ? "NEW" : esc(n.rank ?? i + 1) + "위"}</span>
-<span>${esc(n.source || "출처 미제공")}</span>
+<span>${esc(n.source || "출처 미상")}</span>
 <time>${esc(n.time ? n.time.slice(5).replace("-","/") : dateText(n.date))}</time>
 ${finite(n.outlets) && n.outlets > 1 ? `<span class="pill">화제성 ${esc(n.outlets)}개 매체</span>` : ""}
 </div>
@@ -1634,16 +1640,16 @@ const role = state.leaderType === "hit" ? "h" : "p";
 const qual = state.leaderType === "hit"
 ? ["AVG","OPS"].includes(metric)
 ? `규정 타석 ${LCFG[l].qPA} 이상`
-: "출장 기준 제한 없음"
+: "출전 제한 없음"
 : metric === "ERA"
 ? `규정 이닝 ${LCFG[l].qIP} 이상`
-: "출장 기준 제한 없음";
+: "출전 제한 없음";
 
 return `
 <section class="hero">
 <div>
 <div class="eyebrow">${esc(
-db.meta.season ? db.meta.season + " 시즌" : "시즌 정보 미제공"
+db.meta.season ? db.meta.season + " 시즌" : "시즌 정보 없음"
 )} · 더그아웃 브리프</div>
 <h1>경기를 놓쳐도,<br>흐름은 놓치지 않도록.</h1>
 <p>팀의 현재, 선수의 가치, 리그의 이야기를 한곳에서 읽습니다.</p>
@@ -1672,14 +1678,14 @@ true
 <section class="card">
 <div class="card-title">
 <h2>${{today:"오늘",week:"이번 주",month:"이번 달"}[period]}의 브리핑</h2>
-<span class="pill">파일 제공 요약</span>
+<span class="pill">주요 뉴스 요약</span>
 </div>
 ${
 brief.length
 ? `<ul class="brief-list">${
 brief.map(s => `<li>${esc(s)}</li>`).join("")
 }</ul>`
-: empty("이 기간의 브리핑이 없습니다. meta.json의 briefing을 확인하세요.")
+: empty("이 기간의 브리핑이 아직 없습니다.")
 }
 ${windowHTML}
 </section>
@@ -1752,12 +1758,12 @@ return finite(t.w) && finite(t.l)
 ? `${fmt(t.w)}승 ${fmt(t.l)}패${
 l !== "mlb" ? ` ${fmt(t.d ?? 0)}무` : ""
 }`
-: "팀 성적 미제공";
+: "팀 성적 없음";
 }
 
 function standingTable(teams,l) {
 if (!teams.length) {
-return empty("순위 데이터가 없습니다. meta.json의 팀 성적을 확인하세요.");
+return empty("순위 데이터가 아직 없습니다.");
 }
 
 const sorted = teams.slice().sort((a,b) =>
@@ -1848,36 +1854,73 @@ ${note("KBO 공식 최종 순위는 포스트시즌 결과를 반영합니다. �
 </section>`;
 }
 
+function hsTeamCell(ko,ab) {
+return ab && db.teams.hs.some(t => t.ab === ab) ? teamLink("hs",ab) : esc(ko || "—");
+}
 function hsStandings(teams) {
-const sorted = teams.filter(t => finite(t.w) && (t.w + t.l) > 0)
-.sort((a,b) => (b.w - a.w) || ((b.pct ?? 0) - (a.pct ?? 0)));
-const tour = Array.isArray(db.meta.hsTournaments) ? db.meta.hsTournaments : [];
+const eloRows = Array.isArray(db.meta.hsElo) ? db.meta.hsElo : [];
+const nat = Array.isArray(db.meta.hsNational) ? db.meta.hsNational.filter(x => x.champ || x.games >= 8) : [];
+const wk = Array.isArray(db.meta.hsWeekend) ? db.meta.hsWeekend : [];
+const half = state.hsHalf || "후반기";
+const halves = [...new Set(wk.map(x => x.half))];
+const show = state.hsEloAll ? eloRows : eloRows.slice(0,30);
 return `
-<div class="grid two">
 <section class="card">
 <div class="card-title">
-<h2>학교별 시즌 성적 TOP20</h2>
-<span class="pill">전국대회 + 주말리그 합산</span>
+<h2>학교별 Elo 레이팅 순위</h2>
+<span class="pill">전국대회 + 주말리그 전 경기 반영</span>
 </div>
-${sorted.length ? `
-<div class="table-wrap" tabindex="0" aria-label="고교 학교별 성적">
+${eloRows.length ? `
+<div class="table-wrap" tabindex="0" aria-label="고교 Elo 레이팅 순위">
 <table>
-<thead><tr><th>순위</th><th class="left">학교</th><th>경기</th><th>승</th><th>패</th><th>무</th><th>승률</th></tr></thead>
-<tbody>${sorted.slice(0,20).map((t,i) => `
-<tr><td class="num">${i + 1}</td><td class="left">${teamLink("hs",t.ab)}</td><td class="num">${fmt(t.g)}</td>
-<td class="num">${fmt(t.w)}</td><td class="num">${fmt(t.l)}</td><td class="num">${fmt(t.d)}</td><td class="num">${rate(t.pct)}</td></tr>`).join("")}</tbody>
+<thead><tr><th>순위</th><th class="left">학교</th><th>Elo</th><th>경기</th><th>승</th><th>패</th><th>무</th><th>득점</th><th>실점</th></tr></thead>
+<tbody>${show.map((t,i) => `
+<tr><td class="num">${i + 1}</td><td class="left">${hsTeamCell(t.ko,t.ab)}</td><td class="num"><strong>${fmt(t.elo)}</strong></td><td class="num">${fmt(t.g)}</td>
+<td class="num">${fmt(t.w)}</td><td class="num">${fmt(t.l)}</td><td class="num">${fmt(t.d)}</td><td class="num">${fmt(t.rs)}</td><td class="num">${fmt(t.ra)}</td></tr>`).join("")}</tbody>
 </table>
-</div>` : empty("학교별 성적 데이터가 아직 없습니다.")}
-${note("고교야구는 리그 순위표가 없어 대한야구소프트볼협회 대회 기록의 승패를 합산해 다승 순으로 정렬했습니다.")}
+</div>
+${eloRows.length > 30 ? `<p style="margin-top:10px"><button type="button" data-action="hs-elo-all">${state.hsEloAll ? "상위 30개 학교만 보기" : `전체 ${fmt(eloRows.length)}개 팀 보기`}</button></p>` : ""}` : empty("경기 결과를 모으는 중입니다. 다음 자동 수집 후 표시됩니다.")}
+${note("Elo 레이팅은 모든 학교가 1500점에서 출발해, 경기마다 이기면 오르고 지면 내려가는 점수입니다. 강팀을 이기면 많이 오르고, 큰 점수 차 승리와 토너먼트 8강 이상 경기는 조금 더 크게 반영합니다. 5경기 이상 치른 팀만 표시합니다.")}
 </section>
+
+<div class="grid two section">
 <section class="card">
 <div class="card-title">
-<h2>올해 대회</h2>
-<span class="pill">${fmt(tour.length)}개 대회</span>
+<h2>전국대회 성적</h2>
+<span class="pill">우승 · 준우승 · 4강</span>
 </div>
-${tour.length ? `<ul class="brief-list scroll-list">${tour.map(t => `<li>${esc(t.name)} <span class="muted small">· 참가 ${fmt(t.teams)}개교${t.leader ? " · 성적 1위 " + esc(t.leader) : ""}</span></li>`).join("")}</ul>` : empty("대회 정보가 없습니다.")}
+${nat.length ? `
+<div class="table-wrap" tabindex="0" aria-label="전국대회 결과">
+<table>
+<thead><tr><th class="left">대회</th><th class="left">우승</th><th class="left">준우승</th><th class="left">4강</th></tr></thead>
+<tbody>${nat.map(x => `
+<tr><td class="left">${esc(x.name)}<br><small class="muted">${esc((x.from || "").slice(5).replace(".","/"))}~${esc((x.to || "").slice(5).replace(".","/"))} · ${fmt(x.games)}경기</small></td>
+<td class="left"><strong>${x.champ ? hsTeamCell(x.champ,nameAb(x.champ)) : "진행 중"}</strong></td>
+<td class="left">${x.runner ? hsTeamCell(x.runner,nameAb(x.runner)) : "—"}</td>
+<td class="left">${x.semis.length ? x.semis.map(n => hsTeamCell(n,nameAb(n))).join(", ") : "—"}</td></tr>`).join("")}</tbody>
+</table>
+</div>` : empty("전국대회 결과를 모으는 중입니다.")}
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>주말리그 권역별 순위</h2>
+${halves.length ? tabs("hs-half",halves.map(h => [h,h]),half) : ""}
+</div>
+${wk.filter(x => x.half === half).length ? `<div class="scroll-list">${wk.filter(x => x.half === half).sort((a,b) => a.region.localeCompare(b.region,"ko")).map(x => `
+<h3 style="margin:14px 0 6px">${esc(x.region)}</h3>
+<div class="table-wrap" tabindex="0" aria-label="${esc(x.region)} 순위">
+<table>
+<thead><tr><th>순위</th><th class="left">학교</th><th>경기</th><th>승</th><th>패</th><th>무</th></tr></thead>
+<tbody>${x.rows.map((r,i) => `<tr><td class="num">${i + 1}</td><td class="left">${hsTeamCell(r.ko,r.ab)}</td><td class="num">${fmt(r.g)}</td><td class="num">${fmt(r.w)}</td><td class="num">${fmt(r.l)}</td><td class="num">${fmt(r.d)}</td></tr>`).join("")}</tbody>
+</table>
+</div>`).join("")}</div>` : empty("주말리그 순위 데이터가 없습니다.")}
+${note("주말리그는 권역별 리그전이고, 상위 학교가 황금사자기·청룡기 왕중왕전에 나갑니다. 순위는 대한야구소프트볼협회 대회 기록 기준입니다.")}
 </section>
 </div>`;
+}
+function nameAb(ko) {
+return db.teams.hs.find(t => t.ko === ko)?.ab || "";
 }
 
 const AS_SLOTS = [
@@ -1890,15 +1933,15 @@ const AS_SLOTS = [
 ["LF","좌익수",p => p.h && hasPos(p,["LF","OF","CF","RF"])],
 ["RF","우익수",p => p.h && hasPos(p,["RF","OF","CF","LF"])],
 ["DH","지명타자",p => !!p.h],
-["SP1","선발투수 1",p => p.p && isStarter(p.p)],
-["SP2","선발투수 2",p => p.p && isStarter(p.p)],
-["SP3","선발투수 3",p => p.p && isStarter(p.p)],
-["SP4","선발투수 4",p => p.p && isStarter(p.p)],
-["SP5","선발투수 5",p => p.p && isStarter(p.p)],
+["SP1","1선발",p => p.p && isStarter(p.p)],
+["SP2","2선발",p => p.p && isStarter(p.p)],
+["SP3","3선발",p => p.p && isStarter(p.p)],
+["SP4","4선발",p => p.p && isStarter(p.p)],
+["SP5","5선발",p => p.p && isStarter(p.p)],
 ["CL","마무리",p => p.p && !isStarter(p.p)],
-["RP1","불펜 1",p => p.p && !isStarter(p.p)],
-["RP2","불펜 2",p => p.p && !isStarter(p.p)],
-["RP3","불펜 3",p => p.p && !isStarter(p.p)]
+["RP1","셋업맨",p => p.p && !isStarter(p.p)],
+["RP2","중간계투",p => p.p && !isStarter(p.p)],
+["RP3","중간계투",p => p.p && !isStarter(p.p)]
 ];
 const AS_ORDER = ["C","1B","2B","3B","SS","LF","CF","RF","DH","SP1","SP2","SP3","SP4","SP5","CL","RP1","RP2","RP3"];
 
@@ -1910,7 +1953,6 @@ return raw.some(x => list.includes(x)) || positions(p.h?.pos).some(x => list.inc
 function allStarTeams(l,mode) {
 let pool = db.players.filter(p => p.league === l);
 if (mode === "u24") pool = pool.filter(p => finite(p.age) && p.age > 0 && p.age <= 24);
-if (mode === "u21") pool = pool.filter(p => finite(p.age) && p.age > 0 && p.age <= 21);
 const val = (p,slot) => slot.startsWith("SP") || slot.startsWith("RP") || slot === "CL"
 ? (p.p?.WAR ?? -99) + (slot === "CL" ? (p.p?.SV ?? 0) / 100 : 0)
 : (p.h?.WAR ?? -99);
@@ -1943,7 +1985,7 @@ return `
 <h2>${l === "hs" ? "올스타 1군 · 2군 · 3군" : `현시점 ${mode === "all" ? "포지션별" : "리그 유망주"} 올스타`}</h2>
 <span class="pill">${warLabel(l)} 기준 · 1군 → 2군 → 3군 순 선발</span>
 </div>
-${prospects ? tabs("as-mode",[["all","포지션별 올스타"],["u24","유망주 (24세 이하)"],["u21","유망주 (21세 이하)"]],mode) : ""}
+${prospects ? tabs("as-mode",[["all","포지션별 올스타"],["u24","유망주 올스타 (24세 이하)"]],mode) : ""}
 <div class="table-wrap" tabindex="0" aria-label="올스타 명단">
 <table class="allstar">
 <thead><tr><th class="left">포지션</th><th class="left">1군</th><th class="left">2군</th><th class="left">3군</th></tr></thead>
@@ -2053,8 +2095,8 @@ ${logo(t)}
 </div>
 </a>
 <p style="margin-top:16px">${esc(record(t,l))}</p>
-<p class="note">타선 OPS ${rate(t.OPS)} · 투수 ERA ${fmt(t.ERA,2)}</p>
-<p class="note">팀 최고 WAR: ${
+<p class="note">팀 OPS ${rate(t.OPS)} · 팀 평균자책점 ${fmt(t.ERA,2)}</p>
+<p class="note">팀 내 최고 WAR: ${
 best
 ? playerLink(best) + " " + fmt(best.war,1)
 : "선수 기록 없음"
@@ -2222,27 +2264,28 @@ ${logo(t,true)}
 </div>
 <aside>
 <div class="hero-number num">${ps.length}</div>
-<small>등록 선수</small>
+<small>기록 보유 선수</small>
 </aside>
 </section>
 
 <div class="stat-grid">
 ${stat(
-"타선 OPS",
+"팀 OPS",
 rate(t.OPS),
 finite(t.OPSrank)
-? `리그 ${t.OPSrank}위${!EST(l) ? " · 타석 가중 근사값" : ""}`
-: "산출 불가"
+? `리그 ${t.OPSrank}위`
+: "기록 없음"
 )}
 ${stat(
-"투수 평균자책점",
+"팀 평균자책점",
 fmt(t.ERA,2),
 finite(t.ERArank)
-? `리그 ${t.ERArank}위${!EST(l) ? " · 이닝 가중 평균" : ""}`
-: "산출 불가"
+? `리그 ${t.ERArank}위`
+: "기록 없음"
 )}
+${l === "hs" && finite(t.elo) ? stat("Elo 레이팅",fmt(t.elo),`전체 ${(db.meta.hsElo || []).findIndex(x => x.ab === t.ab) + 1}위 · 1500점이 평균`) : ""}
 ${stat(
-"팀 최고 " + warLabel(l),
+"팀 내 최고 WAR",
 fmt(desc(ps,p => p.war)[0]?.war,1)
 )}
 ${l === "hs"
@@ -2256,8 +2299,8 @@ fmt(ps.filter(p => finite(p.age) && p.age <= 24).length),
 
 <section class="card section">
 <div class="card-title">
-<h2>현시점 추천 주전 라인업</h2>
-<span class="pill">시즌 기록 기반 · 실제 선발 명단 아님</span>
+<h2>추천 베스트 라인업</h2>
+<span class="pill">시즌 기록으로 짠 가상 라인업</span>
 </div>
 ${lineupTable(ps,l)}
 ${note(
@@ -2276,7 +2319,7 @@ EST(l)
 <section class="card">
 <div class="card-title">
 <h2>1~5선발</h2>
-<span class="pill">선발 등판 수 순</span>
+<span class="pill">선발 등판 많은 순</span>
 </div>
 ${pitchingTable(sp,"선발 로테이션")}
 </section>
@@ -2284,7 +2327,7 @@ ${pitchingTable(sp,"선발 로테이션")}
 <section class="card">
 <div class="card-title">
 <h2>마무리와 필승조</h2>
-<span class="pill">구원투수 대상</span>
+
 </div>
 ${l === "hs"
 ? `<h3>주요 구원 투수 · 이닝 순</h3>${pitchingTable(desc(rp,p => p.p.IP).slice(0,4),"구원")}${note("고교 기록에는 세이브·홀드가 집계되지 않아 이닝 순으로 보여줍니다.")}`
@@ -2298,7 +2341,7 @@ ${pitchingTable(setup,"필승조")}`}
 <div class="grid two section">
 <section class="card">
 <div class="card-title">
-<h2>기대주 TOP3</h2>
+<h2>유망주 TOP3</h2>
 <span class="pill">${l === "hs" ? "1·2학년" : "만 24세 이하"} · ${warLabel(l)}</span>
 </div>
 ${rankList(
@@ -2385,7 +2428,7 @@ rank ? `리그 홈런 ${rank}위` : `시즌 홈런 ${fmt(h.HR)}개`
 }, ${
 r
 ? `규정 타석 타자 중 OPS 상위 ${Math.ceil(r / ops.length * 100)}%`
-: `OPS ${rate(h.OPS)} · 규정 타석 미달 또는 기록 미제공`
+: `OPS ${rate(h.OPS)} (규정 타석 미달)`
 }.`;
 }
 
@@ -2399,7 +2442,7 @@ rank ? `리그 삼진 ${rank}위` : `시즌 삼진 ${fmt(q.SO)}개`
 }, ${
 r
 ? `규정 이닝 투수 중 ERA 상위 ${Math.ceil(r / era.length * 100)}%`
-: `ERA ${fmt(q.ERA,2)} · 규정 이닝 미달 또는 기록 미제공`
+: `평균자책점 ${fmt(q.ERA,2)} (규정 이닝 미달)`
 }.`;
 }
 
@@ -2664,8 +2707,8 @@ bio.map(([key,val]) => `
 <div class="grid two section">
 <section class="card">
 <div class="card-title">
-<h2>리그 내 백분위</h2>
-<span class="pill">높을수록 우수</span>
+<h2>리그 내 위치</h2>
+<span class="pill">막대가 길수록 상위권</span>
 </div>
 ${p.h && p.p ? `<div style="margin-bottom:10px">${roleTabs}</div>` : ""}
 ${metrics.map(([key,label,lower]) => {
@@ -2675,24 +2718,24 @@ return `
 <div class="bar-row">
 <div class="row spread">
 <span>${esc(label)}</span>
-<span class="num">${r ? fmt(r.pct) + "백분위" : "비교 불가"}</span>
+<span class="num">${r ? topText(r.pct) : "비교 불가"}</span>
 </div>
 <div
 class="track"
 role="img"
-aria-label="${esc(label)} ${r ? fmt(r.pct) + "백분위" : "비교 불가"}"
+aria-label="${esc(label)} ${r ? topText(r.pct) : "비교 불가"}"
 >
 <div class="fill" style="width:${r ? r.pct.toFixed(2) : 0}%"></div>
 </div>
 ${
 r
-? `<small class="muted">유효 기록 ${r.n}명 비교${lower ? " · 낮은 수치가 우수" : ""}</small>`
+? `<small class="muted">${r.n}명과 비교${lower ? " · 낮을수록 좋은 기록" : ""}</small>`
 : ""
 }
 </div>`;
 }).join("")}
 ${note(
-"동일 리그·타격/투구 기록 보유 선수 기준, 규정 출장 제한 없음. 동률은 중간 백분위로 계산합니다. WAR는 투타 합산값입니다."
+"같은 리그에서 기록이 있는 모든 선수와 비교합니다(규정 타석·이닝 제한 없음). 막대가 길수록 리그 상위권이며, WAR는 투타 합산값입니다."
 )}
 </section>
 
@@ -2736,7 +2779,7 @@ const TABLE_COLS = [
 ["pos","포지션"],
 ["tier","티어"],
 ["age","나이"],
-["war","WAR·추정"],
+["war","WAR"],
 ["PA","타석"],
 ["AVG","타율"],
 ["OBP","출루율"],
@@ -2745,8 +2788,8 @@ const TABLE_COLS = [
 ["HR","홈런"],
 ["RBI","타점"],
 ["SB","도루"],
-["wRCplus","wRC+·추정"],
-["G","투수 등판"],
+["wRCplus","wRC+"],
+["G","등판"],
 ["GS","선발"],
 ["IP","이닝"],
 ["W","승"],
@@ -2755,7 +2798,7 @@ const TABLE_COLS = [
 ["HLD","홀드"],
 ["ERA","ERA"],
 ["WHIP","WHIP"],
-["SO","투구 삼진"],
+["SO","탈삼진"],
 ["FIP","FIP"],
 ["K9","K/9"]
 ];
@@ -2913,10 +2956,10 @@ s.pos
 ${options(
 [
 ["all","모든 티어"],
-["elite","국대·올스타 레벨"],
-["ace","팀 에이스"],
+["elite","국가대표·올스타급"],
+["ace","팀 핵심"],
 ["regular","주전"],
-["squad","스쿼드 멤버"]
+["squad","백업"]
 ],
 s.tier
 )}
@@ -2924,7 +2967,7 @@ s.tier
 </label>
 </div>
 <div class="row spread">
-<p class="muted small">KBO·고교·NPB의 WAR·wRC+는 공개 기록으로 계산한 추정치, MLB OBP·SLG는 미제공입니다.</p>
+<p class="muted small">KBO·고교·NPB의 WAR·wRC+는 공개 기록으로 계산한 추정치, MLB는 출루율·장타율 대신 OPS만 제공합니다.</p>
 <button type="button" data-action="reset-search">조건 초기화</button>
 </div>
 </section>
@@ -3194,7 +3237,7 @@ ${a.map(c => `
 
 ${
 !a.length
-? empty("이 단계에 등록된 칼럼이 없습니다. columns.json을 확인하세요.")
+? empty("이 단계의 칼럼이 아직 없습니다.")
 : ""
 }`;
 }
@@ -3505,7 +3548,7 @@ db.issues.length
 ? `
 <details class="notice"${db.players.length ? "" : " open"}>
 <summary>데이터 확인 필요 · ${db.issues.length}건</summary>
-<p>index.html 옆 data 폴더에 지정된 파일 8개를 두세요. 로드된 데이터만 표시하며, 가상 데이터는 생성하지 않습니다.</p>
+<p>일부 데이터를 불러오지 못했습니다. 잠시 후 새로고침해 주세요. 불러온 데이터만 표시합니다.</p>
 <ul>${db.issues.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
 ${
 location.protocol === "file:"
@@ -3554,6 +3597,10 @@ state.metric = v === "hit" ? "AVG" : "ERA";
 state.metric = v;
 } else if (action === "news-league") {
 state.newsLeague = v;
+} else if (action === "hs-half") {
+state.hsHalf = v;
+} else if (action === "hs-elo-all") {
+state.hsEloAll = !state.hsEloAll;
 } else if (action === "as-mode") {
 state.asMode = v;
 } else if (action === "news-period") {
