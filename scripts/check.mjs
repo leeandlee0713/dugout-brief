@@ -10,7 +10,7 @@ const read=f=>fs.readFileSync(root+f,'utf8');
 const json=f=>JSON.parse(read(f));
 const html=read('index.html');
 let script=html.split('<script>')[1].split('</script>')[0];
-script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderCompare,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML,profileData,moneyText,entryText,introTitle};\n}';
+script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderCompare,similarPlayers,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML,profileData,moneyText,entryText,introTitle};\n}';
 const context=vm.createContext({console,URL,Intl,setTimeout,clearTimeout,document:{addEventListener(){},querySelector(){return {addEventListener(){}}}},window:{addEventListener(){}},localStorage:{getItem(){return null}},location:{hash:''}});
 vm.runInContext(script,context);
 const a=context.app,data={};
@@ -80,7 +80,7 @@ for(const p of a.db.players){
  assert.ok(a.introTitle(p).length>5,'missing title '+p.id);
  assert.ok(!/Gemini|자동 생성|아는 척하기 한 줄|\{[A-Za-z]+\}/i.test(rendered),'editorial residue '+p.id);
  assert.equal(profile.intro,'');
- if(profile.bio['연봉']!=='N/A')assert.ok(a.db.profileMeta.players?.[p.id]?.source||a.db.contracts.players?.['mlb:'+p.name]?.salary?.source);
+ if(profile.bio['연봉']!=='N/A')assert.ok(a.db.profileMeta.players?.[p.id]?.source||a.db.contracts.players?.['mlb:'+(p.en||p.name)]?.salary?.source);
  assert.ok(profile.bio['연봉']);assert.ok(profile.bio['계약기간']);
 }
 const kim=a.db.players.find(p=>p.id==='kbo-52605');
@@ -93,4 +93,10 @@ assert.throws(()=>parseProfile('<span id="playerProfile_lblName">다른선수</s
 assert.equal(Object.keys(a.db.profileMeta.players).length,a.db.players.filter(p=>p.league==='kbo').length);
 const curated=a.db.players.filter(p=>a.writtenIntro(p));assert.equal(curated.length,Object.keys(a.db.editorial.players).length,'stale editorial');
 const first=curated[0],old=first.team;first.team='CHANGED';assert.equal(a.writtenIntro(first),null,'stale intro must fall back');first.team=old;
+{const oh=a.db.players.find(p=>p.en==='Shohei Ohtani');assert.ok(oh&&oh.name==='오타니 쇼헤이','MLB korean name');assert.ok(a.renderPlayer(oh.id).includes('영문 이름'),'english name in bio');
+ assert.ok(a.db.players.filter(p=>p.league==='mlb').every(p=>p.en&&/[가-힣]/.test(p.name)),'all mlb korean');
+ let sims=0;for(const p of a.db.players.filter((_,i)=>i%7===0)){for(const role of ['h','p']){if(!p[role])continue;const r=a.similarPlayers(p,role);const ls=Object.keys(r);
+  assert.deepEqual(ls,(p.league==='hs'?['hs']:[]).concat(['kbo','npb','mlb']),'sim leagues '+p.id);
+  for(const l of ls){assert.ok(r[l].length<=3);for(const {x} of r[l]){assert.ok(x.id!==p.id&&x.league===l&&x[role],'sim pick '+p.id);if(p.league!=='hs')assert.ok(x.league!=='hs');sims++;}}}}
+ assert.ok(sims>1000,'too few similar picks '+sims);}
 console.log(JSON.stringify({ok:true,players:a.db.players.length,curated:curated.length,routesChecked:routes,coverage:analysis.coverage},null,2));

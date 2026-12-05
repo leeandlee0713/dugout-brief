@@ -271,6 +271,16 @@ th[aria-sort="descending"] button:after{content:" ▼";color:var(--accent);font-
 .cmp-legend span:before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
 .cmp-legend .a:before{background:var(--text)}
 .cmp-legend .b:before{background:var(--down)}
+.sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.sim-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sim-col{padding:16px 18px}
+.sim-list{list-style:none;margin:0;padding:0}
+.sim-list li{padding:10px 0;border-bottom:1px solid var(--line);display:grid;gap:2px}
+.sim-list li:last-child{border-bottom:0}
+.sim-list .logo{width:24px;height:24px;font-size:.6rem;vertical-align:middle;margin-right:4px}
+.sim-score{font:750 1.05rem/1 var(--font-head);color:var(--text)}
+.sim-list li:first-child .sim-score{color:var(--accent)}
+.sim-why{font-size:.8125rem;color:var(--muted)}
 .btn-primary{background:var(--text);color:var(--surface);border-color:var(--text);font-weight:600}
 .btn-primary:hover{background:var(--accent);border-color:var(--accent)}
 a.btn{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line-strong);border-radius:6px;padding:7px 12px;font-size:.875rem;font-weight:600;background:var(--surface)}
@@ -288,6 +298,10 @@ a.btn:hover{border-color:var(--text)}
 }
 @media(max-width:1024px){
 .grid.two,.grid.main-grid{grid-template-columns:1fr}
+.sim-grid.four{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:860px){
+.sim-grid,.sim-grid.four{grid-template-columns:1fr}
 }
 @media(max-width:760px){
 .shell{padding:20px 16px 48px}
@@ -388,7 +402,7 @@ hr.thin{border:0;border-top:1px dashed var(--line);margin:6px 0}
 </a>
 <div class="qsearch" role="search">
 <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-<input id="qs" type="search" autocomplete="off" spellcheck="false" placeholder="선수 이름으로 바로 찾기 (MLB는 영문)" aria-label="선수 빠른 검색" role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list">
+<input id="qs" type="search" autocomplete="off" spellcheck="false" placeholder="선수 이름으로 바로 찾기 (한글·영문)" aria-label="선수 빠른 검색" role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list">
 <kbd aria-hidden="true">/</kbd>
 <ul id="qs-list" class="qs-list" role="listbox" hidden></ul>
 </div>
@@ -485,6 +499,7 @@ npb:{name:"NPB",full:"일본 프로야구",qPA:443,qIP:143,elite:"리그 최상�
 };
 const leagueName = l => LCFG[l]?.name || String(l).toUpperCase();
 const EST = l => l !== "mlb";
+const srcName = p => p.en || p.name;
 const topText = pct => {
 const score=Math.max(0,Math.min(100,Math.round(pct)));
 return fillWords(db.editorial.ui?.scoreFormat||'{score}점 (상위 {top}%)',{score,top:Math.max(1,100-score)});
@@ -568,11 +583,12 @@ const FILES = [
 "editorial.json",
 "profile_meta.json",
 "contracts.json",
+"names_mlb.json",
 "drafts.json",
 "draft_mlb.json",
 "prospects.json"
 ];
-const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","drafts.json","draft_mlb.json","prospects.json"]);
+const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","names_mlb.json","drafts.json","draft_mlb.json","prospects.json"]);
 
 const SCHEMA = {
 mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
@@ -1121,6 +1137,15 @@ p[type === "hit" ? "h" : "p"] = r;
 
 map.forEach(p => {
 if (l === "kbo") attachDetail(p,data);
+if (l === "mlb") {
+const nm = data["names_mlb.json"]?.players?.[p.name];
+const ko = nm?.wikidata || nm?.ko;
+if (ko) {
+p.en = p.name;
+p.name = ko;
+p.alias = [nm.ko,nm.wikidata].filter(x => x && x !== ko);
+}
+}
 const values = [p.h?.WAR,p.p?.WAR].filter(finite);
 p.war = values.length
 ? values.reduce((a,b) => a + b,0)
@@ -1424,7 +1449,7 @@ arr.length
 arr.map(a => {
 const p = db.players.find(p =>
 p.league === "mlb" &&
-p.name === String(a[0]) &&
+srcName(p) === String(a[0]) &&
 p.team === String(a[1])
 );
 
@@ -1820,7 +1845,7 @@ function draftOf(p) {
  return null;
 }
 function pipelineOf(p) {
- return p.league === "mlb" ? db.draftIdx?.pipeByName?.[normName(p.name)] || null : null;
+ return p.league === "mlb" ? db.draftIdx?.pipeByName?.[normName(srcName(p))] || null : null;
 }
 
 function prospectTag(p) {
@@ -2021,7 +2046,7 @@ function sourceHead(src) {
 function mlbProspectsCard() {
  const src = (db.prospects.mlb || [])[0];
  if (!src) return "";
- const site = new Map(db.players.filter(p => p.league === "mlb").map(p => [normName(p.name),p]));
+ const site = new Map(db.players.filter(p => p.league === "mlb").map(p => [normName(srcName(p)),p]));
  const row = x => {
   const p = site.get(normName(x.name));
   const dr = db.draftIdx?.mlbDraftByName?.[normName(x.name)];
@@ -2558,7 +2583,7 @@ ${r.role === "pit" && l === "hs" ? note("고교 선발형·구원형은 등판�
 </section>`;
 }
 
-function editorialKey(p) { return p.league === "mlb" ? "mlb:"+p.name : p.id; }
+function editorialKey(p) { return p.league === "mlb" ? "mlb:"+srcName(p) : p.id; }
 function playerSignature(p) { return JSON.stringify([p.team,p.h?[p.h.PA,p.h.AVG,p.h.OPS,p.h.HR,p.h.RBI,p.h.SB]:null,p.p?[p.p.G,p.p.IP,p.p.ERA,p.p.SO,p.p.W,p.p.L]:null]); }
 function writtenIntro(p) {
 const e=db.editorial.players?.[editorialKey(p)];
@@ -2597,7 +2622,7 @@ const team=db.editorial.teamNames?.[m[2]]||m[2];
 return year+'년 '+team+m[3];
 }
 function profileData(p) {
-const key=p.league==='mlb'?'mlb-'+p.name:p.id;
+const key=p.league==='mlb'?'mlb-'+srcName(p):p.id;
 const base=db.profiles[key]&&typeof db.profiles[key]==='object'?db.profiles[key]:{};
 const verified=db.profileMeta.season===db.meta.season?db.profileMeta.players?.[p.id]:null;
 const contract=db.contracts.players?.[editorialKey(p)];
@@ -2686,7 +2711,7 @@ const d = draftOf(p);
 if (d) tags.push(`<a class="pill" href="#hs">${esc(kboPickLabel(d))}</a>`);
 const pipe = pipelineOf(p);
 if (pipe) tags.push(`<span class="pill">MLB Pipeline Top 100 ${pipe.rank}위 · 종합 ${pipe.grades?.OVR ?? "—"} · ETA ${pipe.eta}</span>`);
-const md = p.league === "mlb" && db.draftIdx?.mlbDraftByName?.[normName(p.name)];
+const md = p.league === "mlb" && db.draftIdx?.mlbDraftByName?.[normName(srcName(p))];
 if (md) tags.push(`<span class="pill">${db.draftMlb.year} MLB 드래프트 전체 ${md.n}순위</span>`);
 return tags.length ? `<div class="intro-tags">${tags.join("")}</div>` : "";
 }
@@ -2810,7 +2835,7 @@ items.map(([label,value]) => stat(label,value)).join("")
 
 const CAREER_PENDING = {};
 function careerKey(p) {
-return p.league === "mlb" ? p.name : p.id.slice(p.league.length + 1);
+return p.league === "mlb" ? srcName(p) : p.id.slice(p.league.length + 1);
 }
 function loadCareers(l) {
 if (db.careers[l] || CAREER_PENDING[l] || l === "hs") return;
@@ -2898,6 +2923,7 @@ typeof profile.bio === "object" &&
 !Array.isArray(profile.bio)
 ? Object.entries(profile.bio)
 : [];
+if (p.en) bio = [["영문 이름",p.en]].concat(bio);
 if (p.league === "npb") {
 const c = db.careers.npb?.[careerKey(p)];
 if (c?.jp) bio = [["일본어 이름",c.jp + (c.kana ? ` (${c.kana})` : "")]].concat(bio);
@@ -3015,6 +3041,7 @@ ${note(
 </section>
 </div>
 
+${similarSection(p,role)}
 <section class="section">
 <div class="section-head">
 <h2>시즌 기록</h2>
@@ -3241,7 +3268,7 @@ const q = s.q.normalize("NFKC").toLocaleLowerCase();
 const a = db.players.filter(p =>
 (
 !q ||
-p.name.normalize("NFKC").toLocaleLowerCase().includes(q)
+[p.name,p.en,...(p.alias || [])].some(n => n && n.normalize("NFKC").toLocaleLowerCase().includes(q))
 ) &&
 (s.league === "all" || s.league === p.league) &&
 (s.team === "all" || s.team === p.league + "-" + p.team) &&
@@ -3662,6 +3689,110 @@ openGloss(t.dataset.g,t);
 });
 
 
+/* ---------- 유사 선수 ---------- */
+// 리그마다 상위권 선수(WAR 순)만 후보로 두고, 각 지표의 리그 내 백분위가 가까운 순으로 3명씩 고른다.
+// 리그 수준 차이는 백분위(리그 안에서의 위치)로 맞춘다. 고교 선수 후보는 고교 선수 화면에서만 쓴다.
+const SIM = {
+h:[["OPS","생산력",1.5,false],["AVG","정확도",1,false],["HRr","장타력",1.3,false],["SBr","주력",.8,false],["wRCplus","득점 생산",1,false]],
+p:[["ERA","실점 억제",1.3,true],["WHIP","출루 억제",1.1,true],["K9","탈삼진",1.2,false],["FIP","수비 무관 투구",.8,true]]
+};
+const SIM_POOL = {h:50,SP:30,RP:25};
+const simCache = new Map();
+function simVal(p,role,key) {
+const r = p[role];
+if (!r) return null;
+if (key === "HRr") return divide(r.HR,r.PA);
+if (key === "SBr") return divide(r.SB,r.PA);
+return finite(r[key]) ? r[key] : null;
+}
+function simEnough(p,role) {
+const hs = p.league === "hs";
+return role === "h" ? (p.h?.PA ?? 0) >= (hs ? 15 : 80) : (p.p?.IP ?? 0) >= (hs ? 8 : 20);
+}
+function simSorted(l,role,key) {
+const k = l + role + key;
+if (!simCache.has(k)) simCache.set(k,db.players.filter(x => x.league === l && simEnough(x,role)).map(x => simVal(x,role,key)).filter(finite).sort((a,b) => a - b));
+return simCache.get(k);
+}
+function simPct(p,role,key,lower) {
+const v = simVal(p,role,key);
+const a = simSorted(p.league,role,key);
+if (!finite(v) || !a.length) return null;
+let lo = 0, hi = a.length;
+while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; }
+let eq = lo;
+while (eq < a.length && a[eq] === v) eq++;
+const pct = (lo + (eq - lo) / 2) / a.length * 100;
+return lower ? 100 - pct : pct;
+}
+function simGroup(p) {
+const raw = String(p.h?.pos ?? "").toUpperCase();
+if (["IF"].includes(raw)) return "IF";
+const pos = positions(p.h?.pos)[0];
+return {C:"C","1B":"CB",DH:"CB","3B":"3B","2B":"MI",SS:"MI",LF:"OF",CF:"OF",RF:"OF"}[pos] || "UT";
+}
+function simPool(l,role,sp) {
+const k = "pool" + l + role + sp;
+if (!simCache.has(k)) {
+const a = db.players.filter(x => x.league === l && x[role] && simEnough(x,role) && finite(x.war) && (role === "h" || isStarter(x.p) === sp));
+a.sort((x,y) => (y.war - x.war) || x.id.localeCompare(y.id));
+simCache.set(k,a.slice(0,role === "h" ? SIM_POOL.h : sp ? SIM_POOL.SP : SIM_POOL.RP));
+}
+return simCache.get(k);
+}
+function simVector(p,role) {
+return SIM[role].map(([key,,,lower]) => simPct(p,role,key,lower));
+}
+function similarPlayers(p,role) {
+const leagues = (p.league === "hs" ? ["hs"] : []).concat(["kbo","npb","mlb"]);
+const sp = role === "p" ? isStarter(p.p) : null;
+const me = simVector(p,role);
+const grp = role === "h" ? simGroup(p) : null;
+const out = {};
+leagues.forEach(l => {
+const ranked = simPool(l,role,sp).filter(x => x.id !== p.id).map(x => {
+const v = simVector(x,role);
+let d = 0, w = 0;
+SIM[role].forEach(([,,wt],i) => {
+if (finite(me[i]) && finite(v[i])) { d += wt * (me[i] - v[i]) ** 2; w += wt; }
+});
+if (!w) return null;
+let dist = Math.sqrt(d / w);
+if (role === "h") {
+const g = simGroup(x);
+if (g !== grp) dist += (g === "IF" || grp === "IF") && ["3B","MI","CB","IF"].includes(g) && ["3B","MI","CB","IF"].includes(grp) ? 4 : g === "UT" || grp === "UT" ? 6 : 12;
+}
+const shared = SIM[role].map(([,label],i) => ({label,i})).filter(({i}) => finite(me[i]) && finite(v[i]) && Math.abs(me[i] - v[i]) <= 12 && Math.min(me[i],v[i]) >= 60).map(x => x.label);
+return {x,score:Math.max(0,Math.round(100 - dist * 1.6)),shared};
+}).filter(Boolean).sort((a,b) => b.score - a.score || (b.x.war - a.x.war));
+out[l] = ranked.slice(0,3);
+});
+return out;
+}
+function similarSection(p,role) {
+if (!p[role]) return "";
+const sims = similarPlayers(p,role);
+const kind = role === "h" ? `${PN[positions(p.h.pos)[0]] || "야수"} 타자` : `${isStarter(p.p) ? "선발" : "구원"} 투수`;
+const col = l => {
+const a = sims[l] || [];
+return `<section class="card sim-col">
+<div class="card-title"><h3>${esc(leagueName(l))}</h3><span class="pill">상위 ${role === "h" ? SIM_POOL.h : isStarter(p.p) ? SIM_POOL.SP : SIM_POOL.RP}명 중</span></div>
+${a.length ? `<ol class="sim-list">${a.map(({x,score,shared}) => `<li>
+<div class="row spread"><span>${logo(teamOf(x.league,x.team))} ${playerLink(x)}</span><span class="sim-score num" title="유사도">${score}</span></div>
+<small class="muted">${esc(teamOf(x.league,x.team).ko)} · ${esc(posText(x))} · ${warLabel(x.league)} ${fmt(x.war,1)}</small>
+<small class="sim-why">${shared.length ? "닮은 점: " + esc(shared.slice(0,3).join(" · ")) : "기록 분포가 가장 가까움"} · <a class="text-link" href="#compare-${esc(p.id)}-vs-${esc(x.id)}">비교</a></small>
+</li>`).join("")}</ol>` : empty(`${leagueName(l)}에는 비교할 만한 상위권 ${kind}가 아직 없습니다.`)}
+</section>`;
+};
+const leagues = (p.league === "hs" ? ["hs"] : []).concat(["kbo","npb","mlb"]);
+return `<section class="section">
+<div class="section-head"><h2>유사 선수</h2><span class="muted small">${esc(kind)} · 리그별 상위권에서 기록 성향이 가장 닮은 3명</span></div>
+<div class="sim-grid${leagues.length === 4 ? " four" : ""}">${leagues.map(col).join("")}</div>
+${note("유사도는 각 지표의 리그 내 백분위 거리로 계산합니다(100에 가까울수록 닮음). 리그 수준 차이는 백분위로 맞췄고, 타자는 수비 위치가 다르면 감점합니다. 기록 성향이 닮았다는 뜻이지 실력이 같다는 뜻은 아닙니다.")}
+</section>`;
+}
+
+
 /* ---------- 홈 KPI 줄 ---------- */
 function homeKpis(l) {
 const teams = (db.teams[l] || []).filter(t => l === "hs" ? finite(t.elo) : t.hasMeta && finite(t.pct));
@@ -3695,9 +3826,14 @@ if (!k || !db.players) return [];
 const hits = [];
 for (const p of db.players) {
 if (p.id === exclude) continue;
-const i = qsNorm(p.name).indexOf(k);
-if (i < 0) continue;
-hits.push([i === 0 ? 0 : 1,finite(p.war) ? -p.war : 99,p]);
+let best = -1;
+for (const n of [p.name,p.en,...(p.alias || [])]) {
+if (!n) continue;
+const i = qsNorm(n).indexOf(k);
+if (i >= 0 && (best < 0 || i < best)) best = i;
+}
+if (best < 0) continue;
+hits.push([best === 0 ? 0 : 1,finite(p.war) ? -p.war : 99,p]);
 }
 hits.sort((a,b) => a[0] - b[0] || a[1] - b[1]);
 return hits.slice(0,limit).map(x => x[2]);
@@ -3737,9 +3873,9 @@ input.setAttribute("aria-expanded","false");
 return;
 }
 list.innerHTML = res.length
-? res.map((p,i) => `<li role="none"><a role="option" id="${list.id}-${i}" aria-selected="false" href="${esc(quickHref(input,p))}">${logo(teamOf(p.league,p.team))}<span><span class="player-name">${markName(p.name,q)}</span><br><small class="muted">${esc(leagueName(p.league))} · ${esc(teamOf(p.league,p.team).ko)} · ${esc(posText(p))}</small></span><span class="qs-meta">${warLabel(p.league)} ${fmt(p.war,1)}</span></a></li>`).join("") +
+? res.map((p,i) => `<li role="none"><a role="option" id="${list.id}-${i}" aria-selected="false" href="${esc(quickHref(input,p))}">${logo(teamOf(p.league,p.team))}<span><span class="player-name">${markName(p.name,q)}</span><br><small class="muted">${p.en ? markName(p.en,q) + " · " : ""}${esc(leagueName(p.league))} · ${esc(teamOf(p.league,p.team).ko)} · ${esc(posText(p))}</small></span><span class="qs-meta">${warLabel(p.league)} ${fmt(p.war,1)}</span></a></li>`).join("") +
 (input.dataset.mode === "player" ? `<li class="qs-foot" role="none">Enter: 상세 검색에서 '${esc(q)}' 전체 결과 보기</li>` : "")
-: `<li class="qs-foot" role="none">'${esc(q)}'와 일치하는 선수가 없습니다. 이름 일부만 입력해 보세요. MLB 선수는 영문 이름으로 찾습니다(예: Ohtani).</li>`;
+: `<li class="qs-foot" role="none">'${esc(q)}'와 일치하는 선수가 없습니다. 이름 일부만 입력해 보세요. MLB 선수는 한글·영문 모두 됩니다(예: 오타니, Ohtani).</li>`;
 list.hidden = false;
 input.setAttribute("aria-expanded","true");
 }

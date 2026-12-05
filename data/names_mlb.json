@@ -1,0 +1,2249 @@
+{
+"note": "MLB 선수 한국어 표기. 국내 주요 언론(연합뉴스·스포츠 매체)에서 굳어진 표기를 우선하고, 언론 노출이 적은 선수는 국립국어원 외래어 표기법으로 적었습니다. scripts/mlb-names.mjs를 실행하면 위키데이터 한국어 표제와 대조해 wikidata 값을 추가합니다(값이 있으면 화면에 우선 표시).",
+"players": {
+"A.J. Ewing": {
+"ko": "A.J. 유잉"
+},
+"AJ Blubaugh": {
+"ko": "AJ 블러보"
+},
+"Aaron Ashby": {
+"ko": "애런 애시비"
+},
+"Aaron Civale": {
+"ko": "애런 시베일"
+},
+"Aaron Judge": {
+"ko": "애런 저지"
+},
+"Aaron Nola": {
+"ko": "애런 놀라"
+},
+"Abimelec Ortiz": {
+"ko": "아비멜렉 오르티스"
+},
+"Adam Frazier": {
+"ko": "애덤 프레이저"
+},
+"Adley Rutschman": {
+"ko": "애들리 러치맨"
+},
+"Adolis García": {
+"ko": "아돌리스 가르시아"
+},
+"Adrian Del Castillo": {
+"ko": "에이드리언 델 카스티요"
+},
+"Adrian Houser": {
+"ko": "에이드리언 하우저"
+},
+"Adrian Morejon": {
+"ko": "에이드리언 모레혼"
+},
+"Agustín Ramírez": {
+"ko": "아구스틴 라미레스"
+},
+"Albert Suárez": {
+"ko": "앨버트 수아레스"
+},
+"Alec Bohm": {
+"ko": "앨릭 봄"
+},
+"Alec Burleson": {
+"ko": "앨릭 벌리슨"
+},
+"Alejandro Kirk": {
+"ko": "알레한드로 커크"
+},
+"Alejandro Osuna": {
+"ko": "알레한드로 오수나"
+},
+"Alex Bregman": {
+"ko": "알렉스 브레그먼"
+},
+"Alex Call": {
+"ko": "알렉스 콜"
+},
+"Alex Freeland": {
+"ko": "알렉스 프릴랜드"
+},
+"Alex Lange": {
+"ko": "알렉스 랭"
+},
+"Alika Williams": {
+"ko": "알리카 윌리엄스"
+},
+"Amed Rosario": {
+"ko": "아메드 로사리오"
+},
+"Andre Pallante": {
+"ko": "안드레 팔란테"
+},
+"Andrew Abbott": {
+"ko": "앤드류 애벗"
+},
+"Andrew Alvarez": {
+"ko": "앤드류 알바레스"
+},
+"Andrew Benintendi": {
+"ko": "앤드류 베닌텐디"
+},
+"Andrew Kittredge": {
+"ko": "앤드류 키트리지"
+},
+"Andrew Morris": {
+"ko": "앤드류 모리스"
+},
+"Andrew Painter": {
+"ko": "앤드류 페인터"
+},
+"Andrew Vaughn": {
+"ko": "앤드류 본"
+},
+"Andruw Monasterio": {
+"ko": "안드루 모나스테리오"
+},
+"Andrés Chaparro": {
+"ko": "안드레스 차파로"
+},
+"Andrés Giménez": {
+"ko": "안드레스 히메네스"
+},
+"Andrés Muñoz": {
+"ko": "안드레스 무뇨스"
+},
+"Andy Pages": {
+"ko": "앤디 파헤스"
+},
+"Angel Martínez": {
+"ko": "앙헬 마르티네스"
+},
+"Anthony Kay": {
+"ko": "앤서니 케이"
+},
+"Anthony Nunez": {
+"ko": "앤서니 누녜스"
+},
+"Anthony Volpe": {
+"ko": "앤서니 볼피"
+},
+"Antonio Senzatela": {
+"ko": "안토니오 센사텔라"
+},
+"Aroldis Chapman": {
+"ko": "아롤디스 채프먼"
+},
+"Austin Hedges": {
+"ko": "오스틴 헤지스"
+},
+"Austin Martin": {
+"ko": "오스틴 마틴"
+},
+"Austin Riley": {
+"ko": "오스틴 라일리"
+},
+"Austin Warren": {
+"ko": "오스틴 워런"
+},
+"Austin Wells": {
+"ko": "오스틴 웰스"
+},
+"Bailey Ober": {
+"ko": "베일리 오버"
+},
+"Ben Brown": {
+"ko": "벤 브라운"
+},
+"Ben Rice": {
+"ko": "벤 라이스"
+},
+"Ben Williamson": {
+"ko": "벤 윌리엄슨"
+},
+"Blade Tidwell": {
+"ko": "블레이드 티드웰"
+},
+"Blake Dunn": {
+"ko": "블레이크 던"
+},
+"Blaze Alexander": {
+"ko": "블레이즈 알렉산더"
+},
+"Blaze Jordan": {
+"ko": "블레이즈 조던"
+},
+"Bo Bichette": {
+"ko": "보 비셋"
+},
+"Bobby Witt Jr.": {
+"ko": "바비 위트 주니어"
+},
+"Brad Lord": {
+"ko": "브래드 로드"
+},
+"Braden Montgomery": {
+"ko": "브레이든 몽고메리"
+},
+"Bradgley Rodriguez": {
+"ko": "브래들리 로드리게스"
+},
+"Brady House": {
+"ko": "브레이디 하우스"
+},
+"Brady Singer": {
+"ko": "브레이디 싱어"
+},
+"Brandon Lockridge": {
+"ko": "브랜든 록리지"
+},
+"Brandon Lowe": {
+"ko": "브랜든 로우"
+},
+"Brandon Marsh": {
+"ko": "브랜든 마시"
+},
+"Brandon Nimmo": {
+"ko": "브랜든 니모"
+},
+"Brandon Pfaadt": {
+"ko": "브랜든 파트"
+},
+"Brandon Sproat": {
+"ko": "브랜든 스프로트"
+},
+"Brandon Valenzuela": {
+"ko": "브랜든 발렌수엘라"
+},
+"Brandon Williamson": {
+"ko": "브랜든 윌리엄슨"
+},
+"Brandon Young": {
+"ko": "브랜든 영"
+},
+"Braxton Ashcraft": {
+"ko": "브랙스턴 애시크래프트"
+},
+"Brayan Bello": {
+"ko": "브라얀 베요"
+},
+"Brayan Rocchio": {
+"ko": "브라얀 로키오"
+},
+"Braydon Fisher": {
+"ko": "브레이든 피셔"
+},
+"Brendan Donovan": {
+"ko": "브렌던 도너번"
+},
+"Brennan Bernardino": {
+"ko": "브레넌 버나디노"
+},
+"Brent Headrick": {
+"ko": "브렌트 헤드릭"
+},
+"Brent Rooker": {
+"ko": "브렌트 루커"
+},
+"Brent Suter": {
+"ko": "브렌트 수터"
+},
+"Brenton Doyle": {
+"ko": "브렌턴 도일"
+},
+"Brett Bateman": {
+"ko": "브렛 베이트먼"
+},
+"Brett Baty": {
+"ko": "브렛 베이티"
+},
+"Brett Sullivan": {
+"ko": "브렛 설리번"
+},
+"Brewer Hicklen": {
+"ko": "브루어 히클런"
+},
+"Brian Navarreto": {
+"ko": "브라이언 나바레토"
+},
+"Brice Matthews": {
+"ko": "브라이스 매튜스"
+},
+"Brice Turang": {
+"ko": "브라이스 투랑"
+},
+"Brock Burke": {
+"ko": "브록 버크"
+},
+"Brooks Lee": {
+"ko": "브룩스 리"
+},
+"Bryan Abreu": {
+"ko": "브라이언 아브레우"
+},
+"Bryan Baker": {
+"ko": "브라이언 베이커"
+},
+"Bryan Hudson": {
+"ko": "브라이언 허드슨"
+},
+"Bryan Reynolds": {
+"ko": "브라이언 레이놀즈"
+},
+"Bryan Torres": {
+"ko": "브라이언 토레스"
+},
+"Bryan Woo": {
+"ko": "브라이언 우"
+},
+"Bryce Elder": {
+"ko": "브라이스 엘더"
+},
+"Bryce Eldridge": {
+"ko": "브라이스 엘드리지"
+},
+"Bryce Harper": {
+"ko": "브라이스 하퍼"
+},
+"Bryce Miller": {
+"ko": "브라이스 밀러"
+},
+"Bryson Stott": {
+"ko": "브라이슨 스탓"
+},
+"Bubba Chandler": {
+"ko": "버바 챈들러"
+},
+"Byron Buxton": {
+"ko": "바이런 벅스턴"
+},
+"CJ Abrams": {
+"ko": "CJ 에이브럼스"
+},
+"Cade Cavalli": {
+"ko": "케이드 카발리"
+},
+"Cade Gibson": {
+"ko": "케이드 깁슨"
+},
+"Cade Smith": {
+"ko": "케이드 스미스"
+},
+"Cal Quantrill": {
+"ko": "캘 퀀트릴"
+},
+"Cal Raleigh": {
+"ko": "칼 롤리"
+},
+"Caleb Durbin": {
+"ko": "케일럽 더빈"
+},
+"Calvin Faucher": {
+"ko": "캘빈 포셰"
+},
+"Cam Schlittler": {
+"ko": "캠 슐리틀러"
+},
+"Cam Smith": {
+"ko": "캠 스미스"
+},
+"Camilo Doval": {
+"ko": "카밀로 도발"
+},
+"Carlos Cortes": {
+"ko": "카를로스 코르테스"
+},
+"Carlos Narváez": {
+"ko": "카를로스 나르바에스"
+},
+"Carlos Rodón": {
+"ko": "카를로스 로돈"
+},
+"Carmen Mlodzinski": {
+"ko": "카먼 믈로진스키"
+},
+"Carson Benge": {
+"ko": "카슨 벤지"
+},
+"Carson Kelly": {
+"ko": "카슨 켈리"
+},
+"Carter Jensen": {
+"ko": "카터 젠슨"
+},
+"Casey Legumina": {
+"ko": "케이시 레구미나"
+},
+"Casey Mize": {
+"ko": "케이시 마이즈"
+},
+"Casey Schmitt": {
+"ko": "케이시 슈미트"
+},
+"Ceddanne Rafaela": {
+"ko": "세단 라파엘라"
+},
+"Cedric Mullins": {
+"ko": "세드릭 멀린스"
+},
+"Chad Patrick": {
+"ko": "채드 패트릭"
+},
+"Chandler Simpson": {
+"ko": "챈들러 심프슨"
+},
+"Chase Burns": {
+"ko": "체이스 번스"
+},
+"Chase DeLauter": {
+"ko": "체이스 들라우터"
+},
+"Chase Dollander": {
+"ko": "체이스 돌랜더"
+},
+"Chase Meidroth": {
+"ko": "체이스 마이드로스"
+},
+"Chase Shugart": {
+"ko": "체이스 슈가트"
+},
+"Chase Silseth": {
+"ko": "체이스 실세스"
+},
+"Chris Bassitt": {
+"ko": "크리스 배싯"
+},
+"Chris Paddack": {
+"ko": "크리스 패댁"
+},
+"Chris Sale": {
+"ko": "크리스 세일"
+},
+"Christian Encarnacion-Strand": {
+"ko": "크리스천 엔카나시온-스트랜드"
+},
+"Christian Koss": {
+"ko": "크리스천 코스"
+},
+"Christian Moore": {
+"ko": "크리스천 무어"
+},
+"Christian Scott": {
+"ko": "크리스천 스콧"
+},
+"Christian Vázquez": {
+"ko": "크리스티안 바스케스"
+},
+"Christian Walker": {
+"ko": "크리스천 워커"
+},
+"Christian Yelich": {
+"ko": "크리스티안 옐리치"
+},
+"Christopher Morel": {
+"ko": "크리스토퍼 모렐"
+},
+"Cionel Pérez": {
+"ko": "시오넬 페레스"
+},
+"Clay Holmes": {
+"ko": "클레이 홈스"
+},
+"Clayton Beeter": {
+"ko": "클레이턴 비터"
+},
+"Coby Mayo": {
+"ko": "코비 메이오"
+},
+"Cody Bellinger": {
+"ko": "코디 벨린저"
+},
+"Cole Carrigg": {
+"ko": "콜 캐릭"
+},
+"Cole Young": {
+"ko": "콜 영"
+},
+"Colin Holderman": {
+"ko": "콜린 홀더먼"
+},
+"Colin Rea": {
+"ko": "콜린 레이"
+},
+"Colson Montgomery": {
+"ko": "콜슨 몽고메리"
+},
+"Colt Emerson": {
+"ko": "콜트 에머슨"
+},
+"Colt Keith": {
+"ko": "콜트 키스"
+},
+"Colton Cowser": {
+"ko": "콜턴 카우저"
+},
+"Connelly Early": {
+"ko": "코널리 얼리"
+},
+"Connor Norby": {
+"ko": "코너 노비"
+},
+"Connor Prielipp": {
+"ko": "코너 프리립"
+},
+"Connor Wong": {
+"ko": "코너 웡"
+},
+"Cooper Pratt": {
+"ko": "쿠퍼 프랫"
+},
+"Corbin Carroll": {
+"ko": "코빈 캐롤"
+},
+"Corey Seager": {
+"ko": "코리 시거"
+},
+"Cristian Javier": {
+"ko": "크리스티안 하비에르"
+},
+"Cristopher Sánchez": {
+"ko": "크리스토퍼 산체스"
+},
+"Curtis Mead": {
+"ko": "커티스 미드"
+},
+"Dalton Rushing": {
+"ko": "돌턴 러싱"
+},
+"Dane Myers": {
+"ko": "데인 마이어스"
+},
+"Daniel Lynch IV": {
+"ko": "대니얼 린치 4세"
+},
+"Daniel Schneemann": {
+"ko": "대니얼 슈니먼"
+},
+"Daniel Susac": {
+"ko": "대니얼 수색"
+},
+"Danny Jansen": {
+"ko": "대니 잰슨"
+},
+"Dansby Swanson": {
+"ko": "댄스비 스완슨"
+},
+"Daulton Varsho": {
+"ko": "돌턴 바쇼"
+},
+"David Bednar": {
+"ko": "데이비드 베드나"
+},
+"David Fry": {
+"ko": "데이비드 프라이"
+},
+"David Hamilton": {
+"ko": "데이비드 해밀턴"
+},
+"David Peterson": {
+"ko": "데이비드 피터슨"
+},
+"Davis Martin": {
+"ko": "데이비스 마틴"
+},
+"Davis Schneider": {
+"ko": "데이비스 슈나이더"
+},
+"Daylen Lile": {
+"ko": "데일런 라일"
+},
+"Dean Kremer": {
+"ko": "딘 크레머"
+},
+"Denzer Guzman": {
+"ko": "덴저 구스만"
+},
+"Derek Hill": {
+"ko": "데릭 힐"
+},
+"Devin Williams": {
+"ko": "데빈 윌리엄스"
+},
+"Didier Fuentes": {
+"ko": "디디에르 푸엔테스"
+},
+"Dillon Dingler": {
+"ko": "딜런 딩글러"
+},
+"Dominic Canzone": {
+"ko": "도미닉 캔조니"
+},
+"Dominic Smith": {
+"ko": "도미닉 스미스"
+},
+"Donovan Walton": {
+"ko": "도너번 월턴"
+},
+"Drake Baldwin": {
+"ko": "드레이크 볼드윈"
+},
+"Drew Anderson": {
+"ko": "드루 앤더슨"
+},
+"Drew Cavanaugh": {
+"ko": "드루 캐버너"
+},
+"Drew Gilbert": {
+"ko": "드루 길버트"
+},
+"Drew Millas": {
+"ko": "드루 밀라스"
+},
+"Drew Rasmussen": {
+"ko": "드루 래스머슨"
+},
+"Drew Romo": {
+"ko": "드루 로모"
+},
+"Dustin May": {
+"ko": "더스틴 메이"
+},
+"Dylan Beavers": {
+"ko": "딜런 비버스"
+},
+"Dylan Cease": {
+"ko": "딜런 시즈"
+},
+"Dylan Crews": {
+"ko": "딜런 크루스"
+},
+"Dylan Lee": {
+"ko": "딜런 리"
+},
+"Dylan Smith": {
+"ko": "딜런 스미스"
+},
+"Edgar Quero": {
+"ko": "에드가르 케로"
+},
+"Edgardo Henriquez": {
+"ko": "에드가르도 엔리케스"
+},
+"Edmundo Sosa": {
+"ko": "에드문도 소사"
+},
+"Edouard Julien": {
+"ko": "에두아르 쥘리앵"
+},
+"Eduard Bazardo": {
+"ko": "에두아르드 바사르도"
+},
+"Eduardo Rodriguez": {
+"ko": "에두아르도 로드리게스"
+},
+"Edward Cabrera": {
+"ko": "에드워드 카브레라"
+},
+"Edwin Arroyo": {
+"ko": "에드윈 아로요"
+},
+"Elias Díaz": {
+"ko": "엘리아스 디아스"
+},
+"Elly De La Cruz": {
+"ko": "엘리 데 라 크루즈"
+},
+"Elvis Alvarado": {
+"ko": "엘비스 알바라도"
+},
+"Emerson Hancock": {
+"ko": "에머슨 핸콕"
+},
+"Emmet Sheehan": {
+"ko": "에밋 시핸"
+},
+"Enyel De Los Santos": {
+"ko": "엔옐 데 로스 산토스"
+},
+"Eric Lauer": {
+"ko": "에릭 라우어"
+},
+"Erick Fedde": {
+"ko": "에릭 페디"
+},
+"Erik Miller": {
+"ko": "에릭 밀러"
+},
+"Ernie Clement": {
+"ko": "어니 클레먼트"
+},
+"Esmerlyn Valdez": {
+"ko": "에스메를린 발데스"
+},
+"Esteury Ruiz": {
+"ko": "에스테우리 루이스"
+},
+"Eugenio Suárez": {
+"ko": "에우헤니오 수아레스"
+},
+"Eury Pérez": {
+"ko": "유리 페레스"
+},
+"Evan Carter": {
+"ko": "에반 카터"
+},
+"Ezequiel Duran": {
+"ko": "에세키엘 두란"
+},
+"Ezequiel Tovar": {
+"ko": "에세키엘 토바르"
+},
+"Fernando Tatis Jr.": {
+"ko": "페르난도 타티스 주니어"
+},
+"Foster Griffin": {
+"ko": "포스터 그리핀"
+},
+"Framber Valdez": {
+"ko": "프람베르 발데스"
+},
+"Francisco Alvarez": {
+"ko": "프란시스코 알바레스"
+},
+"Francisco Lindor": {
+"ko": "프란시스코 린도어"
+},
+"Freddie Freeman": {
+"ko": "프레디 프리먼"
+},
+"Freddy Fermin": {
+"ko": "프레디 페르민"
+},
+"Freddy Peralta": {
+"ko": "프레디 페랄타"
+},
+"Gabe Speier": {
+"ko": "게이브 스파이어"
+},
+"Gabriel Arias": {
+"ko": "가브리엘 아리아스"
+},
+"Gabriel Hughes": {
+"ko": "가브리엘 휴스"
+},
+"Gabriel Moreno": {
+"ko": "가브리엘 모레노"
+},
+"Gabriel Rincones Jr.": {
+"ko": "가브리엘 린코네스 주니어"
+},
+"Gage Jump": {
+"ko": "게이지 점프"
+},
+"Garrett Mitchell": {
+"ko": "개릿 미첼"
+},
+"Garrett Whitlock": {
+"ko": "개릿 위틀록"
+},
+"Gary Sánchez": {
+"ko": "게리 산체스"
+},
+"Gavin Sheets": {
+"ko": "개빈 시츠"
+},
+"Gavin Williams": {
+"ko": "개빈 윌리엄스"
+},
+"George Kirby": {
+"ko": "조지 커비"
+},
+"George Soriano": {
+"ko": "조지 소리아노"
+},
+"George Springer": {
+"ko": "조지 스프링어"
+},
+"Geraldo Perdomo": {
+"ko": "헤랄도 페르도모"
+},
+"Gerrit Cole": {
+"ko": "게릿 콜"
+},
+"Gleyber Torres": {
+"ko": "글레이버 토레스"
+},
+"Gordon Graceffo": {
+"ko": "고든 그레이스포"
+},
+"Graham Pauley": {
+"ko": "그레이엄 폴리"
+},
+"Grant Holmes": {
+"ko": "그랜트 홈스"
+},
+"Grant Taylor": {
+"ko": "그랜트 테일러"
+},
+"Grant Wolfram": {
+"ko": "그랜트 울프럼"
+},
+"Grayson Rodriguez": {
+"ko": "그레이슨 로드리게스"
+},
+"Greg Weissert": {
+"ko": "그레그 와이서트"
+},
+"Gregory Soto": {
+"ko": "그레고리 소토"
+},
+"Griffin Canning": {
+"ko": "그리핀 캐닝"
+},
+"Griffin Conine": {
+"ko": "그리핀 코닌"
+},
+"Griffin Jax": {
+"ko": "그리핀 잭스"
+},
+"Gunnar Henderson": {
+"ko": "거너 헨더슨"
+},
+"Ha-Seong Kim": {
+"ko": "김하성"
+},
+"Hao-Yu Lee": {
+"ko": "리하오위"
+},
+"Harry Ford": {
+"ko": "해리 포드"
+},
+"Hayden Wesneski": {
+"ko": "헤이든 웨스네스키"
+},
+"Heliot Ramos": {
+"ko": "엘리엇 라모스"
+},
+"Henry Bolte": {
+"ko": "헨리 볼트"
+},
+"Henry Davis": {
+"ko": "헨리 데이비스"
+},
+"Heriberto Hernández": {
+"ko": "에리베르토 에르난데스"
+},
+"Hogan Harris": {
+"ko": "호건 해리스"
+},
+"Huascar Brazobán": {
+"ko": "우아스카르 브라소반"
+},
+"Hunter Brown": {
+"ko": "헌터 브라운"
+},
+"Hunter Dobbins": {
+"ko": "헌터 도빈스"
+},
+"Hunter Feduccia": {
+"ko": "헌터 페두치아"
+},
+"Hunter Gaddis": {
+"ko": "헌터 개디스"
+},
+"Hunter Goodman": {
+"ko": "헌터 굿맨"
+},
+"Ian Happ": {
+"ko": "이언 햅"
+},
+"Ian Seymour": {
+"ko": "이언 시모어"
+},
+"Ildemaro Vargas": {
+"ko": "일데마로 바르가스"
+},
+"Isaac Collins": {
+"ko": "아이작 콜린스"
+},
+"Isaac Paredes": {
+"ko": "아이작 파레데스"
+},
+"Iván Herrera": {
+"ko": "이반 에레라"
+},
+"J.P. Crawford": {
+"ko": "J.P. 크로퍼드"
+},
+"J.T. Ginn": {
+"ko": "J.T. 긴"
+},
+"J.T. Realmuto": {
+"ko": "J.T. 리얼무토"
+},
+"JJ Bleday": {
+"ko": "JJ 블레데이"
+},
+"JJ Wetherholt": {
+"ko": "JJ 웨더홀트"
+},
+"JR Ritchie": {
+"ko": "JR 리치"
+},
+"JT Brubaker": {
+"ko": "JT 브루베이커"
+},
+"Jac Caglianone": {
+"ko": "잭 캐글리어노니"
+},
+"Jack Dreyer": {
+"ko": "잭 드레이어"
+},
+"Jack Flaherty": {
+"ko": "잭 플래허티"
+},
+"Jack Kochanowicz": {
+"ko": "잭 코차노위츠"
+},
+"Jack Leiter": {
+"ko": "잭 라이터"
+},
+"Jack Perkins": {
+"ko": "잭 퍼킨스"
+},
+"Jackson Chourio": {
+"ko": "잭슨 추리오"
+},
+"Jackson Holliday": {
+"ko": "잭슨 홀리데이"
+},
+"Jackson Jobe": {
+"ko": "잭슨 좁"
+},
+"Jackson Merrill": {
+"ko": "잭슨 메릴"
+},
+"Jacob Gonzalez": {
+"ko": "제이콥 곤살레스"
+},
+"Jacob Latz": {
+"ko": "제이콥 래츠"
+},
+"Jacob Lopez": {
+"ko": "제이콥 로페스"
+},
+"Jacob Misiorowski": {
+"ko": "제이콥 미시오로스키"
+},
+"Jacob Waguespack": {
+"ko": "제이콥 와게스팩"
+},
+"Jacob Wilson": {
+"ko": "제이콥 윌슨"
+},
+"Jacob Young": {
+"ko": "제이콥 영"
+},
+"Jacob deGrom": {
+"ko": "제이콥 디그롬"
+},
+"Jake Bauers": {
+"ko": "제이크 바워스"
+},
+"Jake Bennett": {
+"ko": "제이크 베넷"
+},
+"Jake Burger": {
+"ko": "제이크 버거"
+},
+"Jake Cronenworth": {
+"ko": "제이크 크로넨워스"
+},
+"Jake Irvin": {
+"ko": "제이크 어빈"
+},
+"Jake Mangum": {
+"ko": "제이크 맹검"
+},
+"Jake McCarthy": {
+"ko": "제이크 매카시"
+},
+"Jake Meyers": {
+"ko": "제이크 마이어스"
+},
+"Jake Rogers": {
+"ko": "제이크 로저스"
+},
+"Jakob Marsee": {
+"ko": "제이콥 마시"
+},
+"James McCann": {
+"ko": "제임스 매캔"
+},
+"James Outman": {
+"ko": "제임스 아웃맨"
+},
+"James Wood": {
+"ko": "제임스 우드"
+},
+"Jameson Taillon": {
+"ko": "제임슨 타이욘"
+},
+"Janson Junk": {
+"ko": "잰슨 정크"
+},
+"Jared Jones": {
+"ko": "재러드 존스"
+},
+"Jared Triolo": {
+"ko": "재러드 트리올로"
+},
+"Jared Young": {
+"ko": "재러드 영"
+},
+"Jarren Duran": {
+"ko": "재런 듀란"
+},
+"Javier Assad": {
+"ko": "하비에르 아사드"
+},
+"Javier Báez": {
+"ko": "하비에르 바에스"
+},
+"Javier Sanoja": {
+"ko": "하비에르 사노하"
+},
+"Jazz Chisholm Jr.": {
+"ko": "재즈 치솜 주니어"
+},
+"Jeff Hoffman": {
+"ko": "제프 호프먼"
+},
+"Jeff McNeil": {
+"ko": "제프 맥닐"
+},
+"Jeffrey Springs": {
+"ko": "제프리 스프링스"
+},
+"Jeremiah Jackson": {
+"ko": "제러마이아 잭슨"
+},
+"Jeremy Peña": {
+"ko": "제레미 페냐"
+},
+"Jesús Luzardo": {
+"ko": "헤수스 루사르도"
+},
+"Jesús Sánchez": {
+"ko": "헤수스 산체스"
+},
+"Jhoan Duran": {
+"ko": "요안 두란"
+},
+"Jim Jarvis": {
+"ko": "짐 자비스"
+},
+"Jimmy Crooks": {
+"ko": "지미 크룩스"
+},
+"Jimmy Herget": {
+"ko": "지미 허젯"
+},
+"Jo Adell": {
+"ko": "조 아델"
+},
+"Joc Pederson": {
+"ko": "작 피더슨"
+},
+"Joe Mack": {
+"ko": "조 맥"
+},
+"Joe Ryan": {
+"ko": "조 라이언"
+},
+"Joel Kuhnel": {
+"ko": "조엘 쿠넬"
+},
+"Joey Cantillo": {
+"ko": "조이 칸티요"
+},
+"Joey Ortiz": {
+"ko": "조이 오르티스"
+},
+"John King": {
+"ko": "존 킹"
+},
+"John Rave": {
+"ko": "존 레이브"
+},
+"John Schreiber": {
+"ko": "존 슈라이버"
+},
+"Jonah Cox": {
+"ko": "조나 콕스"
+},
+"Jonah Heim": {
+"ko": "조나 하임"
+},
+"Jonah Tong": {
+"ko": "조나 통"
+},
+"Jonathan Aranda": {
+"ko": "조너선 아란다"
+},
+"Jonathan Bowlan": {
+"ko": "조너선 볼런"
+},
+"Jonathan Loáisiga": {
+"ko": "조나탄 로아이시가"
+},
+"Jonathan Pintaro": {
+"ko": "조너선 핀타로"
+},
+"Jonny DeLuca": {
+"ko": "조니 들루카"
+},
+"Jorbit Vivas": {
+"ko": "호르빗 비바스"
+},
+"Jordan Beck": {
+"ko": "조던 벡"
+},
+"Jordan Walker": {
+"ko": "조던 워커"
+},
+"Jorge Barrosa": {
+"ko": "호르헤 바로사"
+},
+"Jorge Mateo": {
+"ko": "호르헤 마테오"
+},
+"Jorge Polanco": {
+"ko": "호르헤 폴랑코"
+},
+"Jorge Soler": {
+"ko": "호르헤 솔레르"
+},
+"Jose Altuve": {
+"ko": "호세 알투베"
+},
+"Jose Fernandez": {
+"ko": "호세 페르난데스"
+},
+"Jose Quintana": {
+"ko": "호세 킨타나"
+},
+"Jose Siri": {
+"ko": "호세 시리"
+},
+"Jose Trevino": {
+"ko": "호세 트레비뇨"
+},
+"Josh Bell": {
+"ko": "조시 벨"
+},
+"Josh Jung": {
+"ko": "조시 정"
+},
+"Josh Lowe": {
+"ko": "조시 로우"
+},
+"Josh Naylor": {
+"ko": "조시 네일러"
+},
+"Josh Rojas": {
+"ko": "조시 로하스"
+},
+"Josh Smith": {
+"ko": "조시 스미스"
+},
+"José A. Ferrer": {
+"ko": "호세 A. 페레르"
+},
+"José Alvarado": {
+"ko": "호세 알바라도"
+},
+"José Caballero": {
+"ko": "호세 카바예로"
+},
+"José Fermin": {
+"ko": "호세 페르민"
+},
+"José Fermín": {
+"ko": "호세 페르민"
+},
+"José Ramírez": {
+"ko": "호세 라미레스"
+},
+"José Soriano": {
+"ko": "호세 소리아노"
+},
+"José Suarez": {
+"ko": "호세 수아레스"
+},
+"José Tena": {
+"ko": "호세 테나"
+},
+"Jovani Morán": {
+"ko": "호바니 모란"
+},
+"Juan Mejia": {
+"ko": "후안 메히아"
+},
+"Juan Morillo": {
+"ko": "후안 모리요"
+},
+"Juan Soto": {
+"ko": "후안 소토"
+},
+"Julio Rodríguez": {
+"ko": "훌리오 로드리게스"
+},
+"Jung Hoo Lee": {
+"ko": "이정후"
+},
+"Junior Caminero": {
+"ko": "주니오르 카미네로"
+},
+"Justin Bruihl": {
+"ko": "저스틴 브루일"
+},
+"Justin Crawford": {
+"ko": "저스틴 크로퍼드"
+},
+"Justin Foscue": {
+"ko": "저스틴 포스큐"
+},
+"Justin Wrobleski": {
+"ko": "저스틴 로블레스키"
+},
+"Kaelen Culpepper": {
+"ko": "케일런 컬페퍼"
+},
+"Kai-Wei Teng": {
+"ko": "덩카이웨이"
+},
+"Kazuma Okamoto": {
+"ko": "오카모토 가즈마"
+},
+"Ke'Bryan Hayes": {
+"ko": "키브라이언 헤이스"
+},
+"Keaton Winn": {
+"ko": "키턴 윈"
+},
+"Keibert Ruiz": {
+"ko": "케이버트 루이스"
+},
+"Keider Montero": {
+"ko": "케이데르 몬테로"
+},
+"Kerry Carpenter": {
+"ko": "케리 카펜터"
+},
+"Ketel Marte": {
+"ko": "케텔 마르테"
+},
+"Kevin Gausman": {
+"ko": "케빈 가우스먼"
+},
+"Kevin Ginkel": {
+"ko": "케빈 깅클"
+},
+"Kevin Kelly": {
+"ko": "케빈 켈리"
+},
+"Kevin McGonigle": {
+"ko": "케빈 맥고니글"
+},
+"Kodai Senga": {
+"ko": "센가 고다이"
+},
+"Kody Clemens": {
+"ko": "코디 클레먼스"
+},
+"Konnor Griffin": {
+"ko": "코너 그리핀"
+},
+"Kumar Rocker": {
+"ko": "쿠마 로커"
+},
+"Kyle Bradish": {
+"ko": "카일 브래디시"
+},
+"Kyle Finnegan": {
+"ko": "카일 피네건"
+},
+"Kyle Freeland": {
+"ko": "카일 프릴랜드"
+},
+"Kyle Harrison": {
+"ko": "카일 해리슨"
+},
+"Kyle Isbel": {
+"ko": "카일 이스벨"
+},
+"Kyle Karros": {
+"ko": "카일 캐로스"
+},
+"Kyle Leahy": {
+"ko": "카일 리히"
+},
+"Kyle Manzardo": {
+"ko": "카일 만자르도"
+},
+"Kyle Schwarber": {
+"ko": "카일 슈워버"
+},
+"Kyle Stowers": {
+"ko": "카일 스타워스"
+},
+"Kyle Tucker": {
+"ko": "카일 터커"
+},
+"Lake Bachar": {
+"ko": "레이크 배커"
+},
+"Landen Roupp": {
+"ko": "랜던 루프"
+},
+"Lane Thomas": {
+"ko": "레인 토머스"
+},
+"Lars Nootbaar": {
+"ko": "라스 눗바"
+},
+"Lawrence Butler": {
+"ko": "로런스 버틀러"
+},
+"Lenyn Sosa": {
+"ko": "레닌 소사"
+},
+"Leo Jiménez": {
+"ko": "레오 히메네스"
+},
+"Leody Taveras": {
+"ko": "레오디 타베라스"
+},
+"Liam Hicks": {
+"ko": "리엄 힉스"
+},
+"Logan Gilbert": {
+"ko": "로건 길버트"
+},
+"Logan Henderson": {
+"ko": "로건 헨더슨"
+},
+"Logan O'Hoppe": {
+"ko": "로건 오호피"
+},
+"Logan Webb": {
+"ko": "로건 웹"
+},
+"Louis Varland": {
+"ko": "루이스 발랜드"
+},
+"Lourdes Gurriel Jr.": {
+"ko": "루르데스 구리엘 주니어"
+},
+"Lucas Erceg": {
+"ko": "루커스 어세그"
+},
+"Luinder Avila": {
+"ko": "루인데르 아빌라"
+},
+"Luis Arraez": {
+"ko": "루이스 아라에스"
+},
+"Luis Campusano": {
+"ko": "루이스 캄푸사노"
+},
+"Luis Castillo": {
+"ko": "루이스 카스티요"
+},
+"Luis García Jr.": {
+"ko": "루이스 가르시아 주니어"
+},
+"Luis Lara": {
+"ko": "루이스 라라"
+},
+"Luis Medina": {
+"ko": "루이스 메디나"
+},
+"Luis Rengifo": {
+"ko": "루이스 렌히포"
+},
+"Luis Robert Jr.": {
+"ko": "루이스 로베르트 주니어"
+},
+"Luis Severino": {
+"ko": "루이스 세베리노"
+},
+"Luis Torrens": {
+"ko": "루이스 토렌스"
+},
+"Luisangel Acuña": {
+"ko": "루이산헬 아쿠냐"
+},
+"Luke Keaschall": {
+"ko": "루크 키숄"
+},
+"Luke Raley": {
+"ko": "루크 롤리"
+},
+"Luke Weaver": {
+"ko": "루크 위버"
+},
+"MJ Melendez": {
+"ko": "MJ 멜렌데스"
+},
+"MacKenzie Gore": {
+"ko": "매켄지 고어"
+},
+"Maikel Garcia": {
+"ko": "마이켈 가르시아"
+},
+"Manny Machado": {
+"ko": "매니 마차도"
+},
+"Marcell Ozuna": {
+"ko": "마르셀 오수나"
+},
+"Marcelo Mayer": {
+"ko": "마르셀로 메이어"
+},
+"Marcus Semien": {
+"ko": "마커스 세미언"
+},
+"Mark Vientos": {
+"ko": "마크 비엔토스"
+},
+"Martín Pérez": {
+"ko": "마르틴 페레스"
+},
+"Masataka Yoshida": {
+"ko": "요시다 마사타카"
+},
+"Mason Barnett": {
+"ko": "메이슨 바넷"
+},
+"Mason Miller": {
+"ko": "메이슨 밀러"
+},
+"Mason Montgomery": {
+"ko": "메이슨 몽고메리"
+},
+"Masyn Winn": {
+"ko": "메이슨 윈"
+},
+"Matt Chapman": {
+"ko": "맷 채프먼"
+},
+"Matt Festa": {
+"ko": "맷 페스타"
+},
+"Matt McLain": {
+"ko": "맷 매클레인"
+},
+"Matt Olson": {
+"ko": "맷 올슨"
+},
+"Matt Shaw": {
+"ko": "맷 쇼"
+},
+"Matt Vierling": {
+"ko": "맷 비얼링"
+},
+"Matt Waldron": {
+"ko": "맷 월드런"
+},
+"Matt Wallner": {
+"ko": "맷 월너"
+},
+"Matthew Boyd": {
+"ko": "매튜 보이드"
+},
+"Matthew Liberatore": {
+"ko": "매튜 리버라토어"
+},
+"Mauricio Dubón": {
+"ko": "마우리시오 두본"
+},
+"Max Clark": {
+"ko": "맥스 클라크"
+},
+"Max Fried": {
+"ko": "맥스 프리드"
+},
+"Max Meyer": {
+"ko": "맥스 마이어"
+},
+"Max Muncy": {
+"ko": "맥스 먼시"
+},
+"Max Scherzer": {
+"ko": "맥스 셔저"
+},
+"Merrill Kelly": {
+"ko": "메릴 켈리"
+},
+"Michael Busch": {
+"ko": "마이클 부시"
+},
+"Michael Conforto": {
+"ko": "마이클 콘포토"
+},
+"Michael Harris II": {
+"ko": "마이클 해리스 2세"
+},
+"Michael King": {
+"ko": "마이클 킹"
+},
+"Michael Lorenzen": {
+"ko": "마이클 로렌젠"
+},
+"Michael Massey": {
+"ko": "마이클 매시"
+},
+"Michael McGreevy": {
+"ko": "마이클 맥그리비"
+},
+"Michael Petersen": {
+"ko": "마이클 피터슨"
+},
+"Michael Rucker": {
+"ko": "마이클 러커"
+},
+"Michael Soroka": {
+"ko": "마이클 소로카"
+},
+"Michael Wacha": {
+"ko": "마이클 와카"
+},
+"Mickey Gasper": {
+"ko": "미키 개스퍼"
+},
+"Mickey Moniak": {
+"ko": "미키 모니악"
+},
+"Miguel Amaya": {
+"ko": "미겔 아마야"
+},
+"Miguel Andujar": {
+"ko": "미겔 안두하르"
+},
+"Miguel Rojas": {
+"ko": "미겔 로하스"
+},
+"Miguel Vargas": {
+"ko": "미겔 바르가스"
+},
+"Mike Burrows": {
+"ko": "마이크 버로스"
+},
+"Mike Trout": {
+"ko": "마이크 트라웃"
+},
+"Mike Yastrzemski": {
+"ko": "마이크 야스트렘스키"
+},
+"Miles Mikolas": {
+"ko": "마일스 마이컬러스"
+},
+"Mitch Farris": {
+"ko": "미치 패리스"
+},
+"Mitch Garver": {
+"ko": "미치 가버"
+},
+"Mitch Keller": {
+"ko": "미치 켈러"
+},
+"Mitchell Parker": {
+"ko": "미첼 파커"
+},
+"Moisés Ballesteros": {
+"ko": "모이세스 바예스테로스"
+},
+"Mookie Betts": {
+"ko": "무키 베츠"
+},
+"Munetaka Murakami": {
+"ko": "무라카미 무네타카"
+},
+"Myles Straw": {
+"ko": "마일스 스트로"
+},
+"Nasim Nuñez": {
+"ko": "나심 누녜스"
+},
+"Nate Pearson": {
+"ko": "네이트 피어슨"
+},
+"Nathan Church": {
+"ko": "네이선 처치"
+},
+"Nathan Eovaldi": {
+"ko": "네이선 이볼디"
+},
+"Nathan Lukes": {
+"ko": "네이선 루크스"
+},
+"Nathaniel Lowe": {
+"ko": "나다니엘 로우"
+},
+"Nick Allen": {
+"ko": "닉 앨런"
+},
+"Nick Fortes": {
+"ko": "닉 포르테스"
+},
+"Nick Gonzales": {
+"ko": "닉 곤잘레스"
+},
+"Nick Kurtz": {
+"ko": "닉 커츠"
+},
+"Nick Lodolo": {
+"ko": "닉 로돌로"
+},
+"Nick Loftin": {
+"ko": "닉 로프틴"
+},
+"Nick Martinez": {
+"ko": "닉 마르티네스"
+},
+"Nick Sogard": {
+"ko": "닉 소가드"
+},
+"Nicky Lopez": {
+"ko": "니키 로페스"
+},
+"Nico Hoerner": {
+"ko": "니코 호너"
+},
+"Noah Cameron": {
+"ko": "노아 캐머런"
+},
+"Noah Schultz": {
+"ko": "노아 슐츠"
+},
+"Noelvi Marte": {
+"ko": "노엘비 마르테"
+},
+"Nolan Arenado": {
+"ko": "놀란 아레나도"
+},
+"Nolan Gorman": {
+"ko": "놀란 고먼"
+},
+"Nolan McLean": {
+"ko": "놀란 매클린"
+},
+"Nolan Schanuel": {
+"ko": "놀란 섀누얼"
+},
+"Oneil Cruz": {
+"ko": "오닐 크루스"
+},
+"Orion Kerkering": {
+"ko": "오라이언 커커링"
+},
+"Orlando Ribalta": {
+"ko": "올랜도 리발타"
+},
+"Osleivis Basabe": {
+"ko": "오슬레이비스 바사베"
+},
+"Oswald Peraza": {
+"ko": "오스왈드 페라사"
+},
+"Otto Lopez": {
+"ko": "오토 로페스"
+},
+"Owen Caissie": {
+"ko": "오언 케이시"
+},
+"Ozzie Albies": {
+"ko": "오지 알비스"
+},
+"Parker Messick": {
+"ko": "파커 메식"
+},
+"Patrick Bailey": {
+"ko": "패트릭 베일리"
+},
+"Patrick Corbin": {
+"ko": "패트릭 코빈"
+},
+"Patrick Sandoval": {
+"ko": "패트릭 산도발"
+},
+"Paul Blackburn": {
+"ko": "폴 블랙번"
+},
+"Paul Goldschmidt": {
+"ko": "폴 골드슈미트"
+},
+"Paul Skenes": {
+"ko": "폴 스킨스"
+},
+"Payton Tolle": {
+"ko": "페이턴 톨"
+},
+"Pedro Pagés": {
+"ko": "페드로 파헤스"
+},
+"Pedro Ramírez": {
+"ko": "페드로 라미레스"
+},
+"Pete Alonso": {
+"ko": "피트 알론소"
+},
+"Pete Crow-Armstrong": {
+"ko": "피트 크로암스트롱"
+},
+"Peter Lambert": {
+"ko": "피터 램버트"
+},
+"Peyton Gray": {
+"ko": "페이턴 그레이"
+},
+"Pierce Johnson": {
+"ko": "피어스 존슨"
+},
+"Quinn Mathews": {
+"ko": "퀸 매튜스"
+},
+"Rafael Devers": {
+"ko": "라파엘 데버스"
+},
+"Rafael Flores Jr.": {
+"ko": "라파엘 플로레스 주니어"
+},
+"Rafael Marchán": {
+"ko": "라파엘 마르찬"
+},
+"Raisel Iglesias": {
+"ko": "라이셀 이글레시아스"
+},
+"Ramón Laureano": {
+"ko": "라몬 로리아노"
+},
+"Randal Grichuk": {
+"ko": "랜달 그리척"
+},
+"Randy Arozarena": {
+"ko": "랜디 아로사레나"
+},
+"Randy Dobnak": {
+"ko": "랜디 돕낵"
+},
+"Randy Vásquez": {
+"ko": "랜디 바스케스"
+},
+"Ranger Suarez": {
+"ko": "레인저 수아레스"
+},
+"Reid Detmers": {
+"ko": "리드 데트머스"
+},
+"Reynaldo López": {
+"ko": "레이날도 로페스"
+},
+"Rhett Lowder": {
+"ko": "렛 라우더"
+},
+"Rhys Hoskins": {
+"ko": "리스 호스킨스"
+},
+"Richie Palacios": {
+"ko": "리치 팔라시오스"
+},
+"Rico Garcia": {
+"ko": "리코 가르시아"
+},
+"Riley Greene": {
+"ko": "라일리 그린"
+},
+"Riley O'Brien": {
+"ko": "라일리 오브라이언"
+},
+"Robbie Ray": {
+"ko": "로비 레이"
+},
+"Robert Gasser": {
+"ko": "로버트 개서"
+},
+"Roki Sasaki": {
+"ko": "사사키 로키"
+},
+"Roman Anthony": {
+"ko": "로먼 앤서니"
+},
+"Ron Marinaccio": {
+"ko": "론 마리나치오"
+},
+"Ronald Acuña Jr.": {
+"ko": "로날드 아쿠냐 주니어"
+},
+"Royce Lewis": {
+"ko": "로이스 루이스"
+},
+"Ryan Feltner": {
+"ko": "라이언 펠트너"
+},
+"Ryan Gusto": {
+"ko": "라이언 거스토"
+},
+"Ryan Jeffers": {
+"ko": "라이언 제퍼스"
+},
+"Ryan Johnson": {
+"ko": "라이언 존슨"
+},
+"Ryan Kreidler": {
+"ko": "라이언 크라이들러"
+},
+"Ryan McMahon": {
+"ko": "라이언 맥마흔"
+},
+"Ryan O'Hearn": {
+"ko": "라이언 오헌"
+},
+"Ryan Vilade": {
+"ko": "라이언 빌레이드"
+},
+"Ryan Waldschmidt": {
+"ko": "라이언 월드슈미트"
+},
+"Ryan Watson": {
+"ko": "라이언 왓슨"
+},
+"Ryan Weathers": {
+"ko": "라이언 웨더스"
+},
+"Ryan Yarbrough": {
+"ko": "라이언 야브로"
+},
+"Ryan Zeferjahn": {
+"ko": "라이언 제퍼잰"
+},
+"Ryne Nelson": {
+"ko": "라인 넬슨"
+},
+"Ryne Stanek": {
+"ko": "라인 스태넥"
+},
+"Sal Frelick": {
+"ko": "살 프릴릭"
+},
+"Sal Stewart": {
+"ko": "살 스튜어트"
+},
+"Salvador Perez": {
+"ko": "살바도르 페레즈"
+},
+"Sam Aldegheri": {
+"ko": "샘 알데게리"
+},
+"Sam Antonacci": {
+"ko": "샘 앤터나치"
+},
+"Sam Bachman": {
+"ko": "샘 바크먼"
+},
+"Sam Hentges": {
+"ko": "샘 헨지스"
+},
+"Sam Moll": {
+"ko": "샘 몰"
+},
+"Samad Taylor": {
+"ko": "사마드 테일러"
+},
+"Samuel Basallo": {
+"ko": "사무엘 바사요"
+},
+"Sandy Alcantara": {
+"ko": "샌디 알칸타라"
+},
+"Sean Burke": {
+"ko": "숀 버크"
+},
+"Sean Manaea": {
+"ko": "숀 머나야"
+},
+"Sean Murphy": {
+"ko": "숀 머피"
+},
+"Sean Newcomb": {
+"ko": "숀 뉴컴"
+},
+"Seiya Suzuki": {
+"ko": "스즈키 세이야"
+},
+"Seranthony Domínguez": {
+"ko": "세란토니 도밍게스"
+},
+"Seth Lugo": {
+"ko": "세스 루고"
+},
+"Shane Baz": {
+"ko": "셰인 바즈"
+},
+"Shane Drohan": {
+"ko": "셰인 드로핸"
+},
+"Shane McClanahan": {
+"ko": "셰인 매클라나한"
+},
+"Shea Langeliers": {
+"ko": "셰이 랭겔리어스"
+},
+"Shohei Ohtani": {
+"ko": "오타니 쇼헤이"
+},
+"Shota Imanaga": {
+"ko": "이마나가 쇼타"
+},
+"Slade Cecconi": {
+"ko": "슬레이드 세코니"
+},
+"Sonny Gray": {
+"ko": "소니 그레이"
+},
+"Spencer Arrighetti": {
+"ko": "스펜서 아리게티"
+},
+"Spencer Horwitz": {
+"ko": "스펜서 호위츠"
+},
+"Spencer Jones": {
+"ko": "스펜서 존스"
+},
+"Spencer Miles": {
+"ko": "스펜서 마일스"
+},
+"Spencer Steer": {
+"ko": "스펜서 스티어"
+},
+"Spencer Torkelson": {
+"ko": "스펜서 토켈슨"
+},
+"Starling Marte": {
+"ko": "스탈링 마르테"
+},
+"Stephen Kolek": {
+"ko": "스티븐 콜렉"
+},
+"Steven Cruz": {
+"ko": "스티븐 크루스"
+},
+"Steven Kwan": {
+"ko": "스티븐 콴"
+},
+"Steven Matz": {
+"ko": "스티븐 매츠"
+},
+"Steven Okert": {
+"ko": "스티븐 오커트"
+},
+"Sung-Mun Song": {
+"ko": "송성문"
+},
+"TJ Friedl": {
+"ko": "TJ 프리들"
+},
+"TJ Rumfield": {
+"ko": "TJ 럼필드"
+},
+"Taj Bradley": {
+"ko": "타지 브래들리"
+},
+"Tanner Bibee": {
+"ko": "태너 바이비"
+},
+"Tanner Gordon": {
+"ko": "태너 고든"
+},
+"Tanner Scott": {
+"ko": "태너 스콧"
+},
+"Tarik Skubal": {
+"ko": "타릭 스쿠발"
+},
+"Tatsuya Imai": {
+"ko": "이마이 다쓰야"
+},
+"Taylor Clarke": {
+"ko": "테일러 클라크"
+},
+"Taylor Rogers": {
+"ko": "테일러 로저스"
+},
+"Taylor Trammell": {
+"ko": "테일러 트래멀"
+},
+"Taylor Walls": {
+"ko": "테일러 월스"
+},
+"Taylor Ward": {
+"ko": "테일러 워드"
+},
+"Tejay Antone": {
+"ko": "테제이 앤톤"
+},
+"Teoscar Hernández": {
+"ko": "테오스카 에르난데스"
+},
+"Thomas Saggese": {
+"ko": "토머스 사지스"
+},
+"Tim Herrin": {
+"ko": "팀 헤린"
+},
+"Tim Mayza": {
+"ko": "팀 메이자"
+},
+"Tim Tawa": {
+"ko": "팀 타와"
+},
+"Tobias Myers": {
+"ko": "토바이어스 마이어스"
+},
+"Tommy Edman": {
+"ko": "토미 에드먼"
+},
+"Tommy Nance": {
+"ko": "토미 낸스"
+},
+"Tomoyuki Sugano": {
+"ko": "스가노 도모유키"
+},
+"Travis Bazzana": {
+"ko": "트래비스 바자나"
+},
+"Trea Turner": {
+"ko": "트레이 터너"
+},
+"Trent Grisham": {
+"ko": "트렌트 그리셤"
+},
+"Trevor Larnach": {
+"ko": "트레버 라나크"
+},
+"Trevor McDonald": {
+"ko": "트레버 맥도널드"
+},
+"Trevor Megill": {
+"ko": "트레버 메길"
+},
+"Trevor Richards": {
+"ko": "트레버 리처즈"
+},
+"Trevor Rogers": {
+"ko": "트레버 로저스"
+},
+"Trevor Story": {
+"ko": "트레버 스토리"
+},
+"Trey Yesavage": {
+"ko": "트레이 예세비지"
+},
+"Tristan Gray": {
+"ko": "트리스턴 그레이"
+},
+"Tristan Peters": {
+"ko": "트리스턴 피터스"
+},
+"Troy Johnston": {
+"ko": "트로이 존스턴"
+},
+"Troy Melton": {
+"ko": "트로이 멜턴"
+},
+"Turner Hill": {
+"ko": "터너 힐"
+},
+"Ty France": {
+"ko": "타이 프랜스"
+},
+"Ty Madden": {
+"ko": "타이 매든"
+},
+"Tyler Alexander": {
+"ko": "타일러 알렉산더"
+},
+"Tyler Freeman": {
+"ko": "타일러 프리먼"
+},
+"Tyler Glasnow": {
+"ko": "타일러 글래스노"
+},
+"Tyler Heineman": {
+"ko": "타일러 하이너먼"
+},
+"Tyler Holton": {
+"ko": "타일러 홀턴"
+},
+"Tyler Kinley": {
+"ko": "타일러 킨리"
+},
+"Tyler Mahle": {
+"ko": "타일러 말리"
+},
+"Tyler O'Neill": {
+"ko": "타일러 오닐"
+},
+"Tyler Phillips": {
+"ko": "타일러 필립스"
+},
+"Tyler Soderstrom": {
+"ko": "타일러 소더스트롬"
+},
+"Tyler Stephenson": {
+"ko": "타일러 스티븐슨"
+},
+"Tyler Tolbert": {
+"ko": "타일러 톨버트"
+},
+"Tyler Wells": {
+"ko": "타일러 웰스"
+},
+"Tyrone Taylor": {
+"ko": "타이론 테일러"
+},
+"Vaughn Grissom": {
+"ko": "본 그리섬"
+},
+"Victor Caratini": {
+"ko": "빅토르 카라티니"
+},
+"Victor Mesa Jr.": {
+"ko": "빅토르 메사 주니어"
+},
+"Victor Robles": {
+"ko": "빅토르 로블레스"
+},
+"Victor Scott II": {
+"ko": "빅터 스콧 2세"
+},
+"Victor Vodnik": {
+"ko": "빅터 보드닉"
+},
+"Vinnie Pasquantino": {
+"ko": "비니 파스콴티노"
+},
+"Vladimir Guerrero Jr.": {
+"ko": "블라디미르 게레로 주니어"
+},
+"Wade Meckler": {
+"ko": "웨이드 메클러"
+},
+"Walbert Ureña": {
+"ko": "왈베르트 우레냐"
+},
+"Walker Buehler": {
+"ko": "워커 뷸러"
+},
+"Wandy Peralta": {
+"ko": "완디 페랄타"
+},
+"Wenceel Pérez": {
+"ko": "웬실 페레스"
+},
+"Weston Wilson": {
+"ko": "웨스턴 윌슨"
+},
+"Will Dion": {
+"ko": "윌 디온"
+},
+"Will Smith": {
+"ko": "윌 스미스"
+},
+"Will Warren": {
+"ko": "윌 워런"
+},
+"Willi Castro": {
+"ko": "윌리 카스트로"
+},
+"William Contreras": {
+"ko": "윌리엄 콘트레라스"
+},
+"Willson Contreras": {
+"ko": "윌슨 콘트레라스"
+},
+"Willy Adames": {
+"ko": "윌리 아다메스"
+},
+"Wilyer Abreu": {
+"ko": "윌예르 아브레우"
+},
+"Wyatt Langford": {
+"ko": "와이엇 랭퍼드"
+},
+"Xander Bogaerts": {
+"ko": "잰더 보가츠"
+},
+"Xavier Edwards": {
+"ko": "재비어 에드워즈"
+},
+"Yainer Diaz": {
+"ko": "야이네르 디아스"
+},
+"Yandy Díaz": {
+"ko": "얀디 디아스"
+},
+"Yennier Cano": {
+"ko": "예니에르 카노"
+},
+"Yoendrys Gómez": {
+"ko": "요엔드리스 고메스"
+},
+"Yohan Ramírez": {
+"ko": "요한 라미레스"
+},
+"Yohendrick Piñango": {
+"ko": "요엔드릭 피냥고"
+},
+"Yordan Alvarez": {
+"ko": "요르단 알바레스"
+},
+"Yoshinobu Yamamoto": {
+"ko": "야마모토 요시노부"
+},
+"Yuki Matsui": {
+"ko": "마쓰이 유키"
+},
+"Yusei Kikuchi": {
+"ko": "기쿠치 유세이"
+},
+"Zac Gallen": {
+"ko": "잭 갈렌"
+},
+"Zac Thornton": {
+"ko": "잭 손턴"
+},
+"Zach Agnos": {
+"ko": "잭 애그노스"
+},
+"Zach McKinstry": {
+"ko": "잭 매킨스트리"
+},
+"Zach Neto": {
+"ko": "잭 네토"
+},
+"Zack Gelof": {
+"ko": "잭 겔로프"
+},
+"Zack Littell": {
+"ko": "잭 리텔"
+},
+"Zack Wheeler": {
+"ko": "잭 휠러"
+},
+"Zebby Matthews": {
+"ko": "제비 매튜스"
+}
+}
+}
