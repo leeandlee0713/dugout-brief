@@ -155,7 +155,7 @@ async function kboPostseason(season) {
         for (const row of j.rows || []) {
           const play = row.row.find(c => c.Class === "play");
           if (!play) continue;
-          const t = strip(play.Text);
+          const t = strip(String(play.Text).replace(/<[^>]*>/g, " "));
           const g = t.match(/^(\S+)\s+(\d+)\s+vs\s+(\d+)\s+(\S+)$/);
           if (g) games.push({ away: g[1], as: +g[2], hs: +g[3], home: g[4] });
         }
