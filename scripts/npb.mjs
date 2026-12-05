@@ -118,6 +118,10 @@ export async function updateNPB({ cache, careers }) {
     await sleep(200);
   }
   if (hit.length < 120 || pit.length < 120) throw new Error("NPB scrape looks incomplete");
+  // a player can appear twice (traded mid-season or same-name roster match) — keep the bigger line
+  const dedupe = (arr, size) => { const m = new Map(); for (const x of arr) { const o = m.get(x.pid); if (!o || size(x) > size(o)) m.set(x.pid, x); } return [...m.values()]; };
+  hit.splice(0, hit.length, ...dedupe(hit, x => x.v[1]));
+  pit.splice(0, pit.length, ...dedupe(pit, x => +x.v[6]));
 
   // standings
   for (const lg of ["c", "p"]) {

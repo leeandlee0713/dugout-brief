@@ -73,11 +73,12 @@ await step("news", async () => {
   news = await updateNews({ pool, prev: prevNews });
   const body = n => JSON.stringify({ ...n, collected: "" });
   if (body(news) !== body(prevNews)) { fs.writeFileSync(D("news.json"), JSON.stringify(news)); changed = true; }
-  status.ok.news = ["kbo_today", "kbo_week", "kbo_latest", "mlb_today", "mlb_week", "mlb_latest"].map(k => `${k}:${news[k]?.length ?? 0}`).join(" ");
+  status.ok.news = ["kbo", "hs", "mlb", "npb"].flatMap(l => ["today", "week", "latest"].map(p => l + "_" + p)).map(k => `${k}:${news[k]?.length ?? 0}`).join(" ");
 });
 
 // Briefing: today/week = top headlines (auto); month stays hand-written
-const head = (k, n) => (news[k] || []).slice(0, n).map(x => `[${k.startsWith("kbo") ? "KBO" : "MLB"}] ${x.title} (${x.source})`);
+const LGN = { kbo: "KBO", hs: "고교", mlb: "MLB", npb: "NPB" };
+const head = (k, n) => (news[k] || []).slice(0, n).map(x => `[${LGN[k.split("_")[0]]}] ${x.title} (${x.source})`);
 if ((news.kbo_today || []).length) meta.briefing = { ...meta.briefing, today: [...head("kbo_today", 3), ...head("mlb_today", 2)], week: [...head("kbo_week", 3), ...head("mlb_week", 2)] };
 meta.season = SEASON;
 if (changed || JSON.stringify({ ...meta, updated: "" }) !== oldMeta) {

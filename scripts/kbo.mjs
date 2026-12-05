@@ -146,7 +146,8 @@ async function kboPostseason(season) {
       try {
         const { text } = await getText(`${KB}/ws/Schedule.asmx/GetScheduleList`, {
           method: "POST",
-          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8" },
+          headers: { "Content-Type": "application/x-www-form-urlencoded; charset=UTF-8", "X-Requested-With": "XMLHttpRequest",
+            Accept: "application/json, text/javascript, */*; q=0.01", Origin: KB, Referer: KB + "/Schedule/Schedule.aspx" },
           body: `leId=1&srIdList=${sr}&seasonId=${season}&gameMonth=${m}&teamId=`,
         });
         const j = JSON.parse(text);

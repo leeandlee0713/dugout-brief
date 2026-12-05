@@ -20,16 +20,27 @@ function parseList(html) {
   }
   return out;
 }
+function parseTeams(html) {
+  const names = [...html.matchAll(/team_player\?club_idx=(\d+)[^"]*"[^>]*>([^<]+)<\/a>/g)].map(m => ({ club: m[1], team: strip(m[2]) }));
+  const recs = [...html.matchAll(/<dl class="records">([\s\S]*?)<\/dl>/gi)].map(m => {
+    const rec = {};
+    for (const [, k, v] of m[1].replace(/<!--[\s\S]*?-->/g, "").matchAll(/<dt>([\s\S]*?)<\/dt>\s*<dd>([\s\S]*?)<\/dd>/gi)) rec[strip(k)] = strip(v);
+    return rec;
+  });
+  if (names.length !== recs.length) return [];
+  return names.map((n, i) => ({ person: null, club: n.club, pname: "", team: n.team, rec: recs[i] }));
+}
 const lastPage = html => Math.max(1, ...[...html.matchAll(/[?&](?:amp;)?page=(\d+)/g)].map(m => +m[1]));
 
 async function listAll(lig, type) {
   const base = `${KS}/record/record/league_record?kind_cd=31&season=${SEASON}&lig_idx=${lig}&group_part_idx=0&group_no=0&part_no=0&record_type=${type}`;
+  const parse = type === 1 ? parseTeams : parseList;
   const { text } = await getText(base + "&page=1");
-  const rows = parseList(text);
+  const rows = parse(text);
   const n = Math.min(lastPage(text), 80);
   for (let p = 2; p <= n; p++) {
     const { text: t } = await getText(base + "&page=" + p);
-    rows.push(...parseList(t));
+    rows.push(...parse(t));
     await sleep(120);
   }
   return rows;
@@ -63,7 +74,7 @@ export async function updateHS({ hsCache }) {
   let fetched = 0;
   for (const lg of ligs) {
     const c = hsCache.t[lg.id];
-    const stale = !c || c.season !== SEASON || (IN_SEASON && NOW - c.at > 20 * 3600e3 && NOW - (c.lastChange || 0) < 30 * DAY);
+    const stale = !c || c.season !== SEASON || (!c.team?.length && c.hit?.length) || (IN_SEASON && NOW - c.at > 20 * 3600e3 && NOW - (c.lastChange || 0) < 30 * DAY);
     if (!stale) continue;
     try {
       const keep = keys => rows => rows.map(r => ({ person: r.person, club: r.club, pname: r.pname, team: r.team, rec: Object.fromEntries(keys.map(k => [k, r.rec[k] ?? ""])) }));
