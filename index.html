@@ -84,6 +84,7 @@ small,.small{font-size:.875rem}
 .qsearch{grid-area:search;position:relative;max-width:420px;width:100%;justify-self:start}
 .qsearch input{padding:8px 12px 8px 34px;background:var(--bg);border-color:var(--line);font-size:.9375rem}
 .qsearch input:focus{background:var(--surface);border-color:var(--text)}
+.qsearch input:focus-visible{outline:none;box-shadow:0 0 0 3px var(--accent-bg)}
 .qsearch svg{position:absolute;left:11px;top:50%;transform:translateY(-50%);color:var(--faint);pointer-events:none}
 .qsearch kbd{position:absolute;right:9px;top:50%;transform:translateY(-50%);font:600 .72rem var(--font);color:var(--faint);border:1px solid var(--line);border-radius:4px;padding:1px 5px;background:var(--surface)}
 .qsearch input:focus~kbd{display:none}
@@ -278,9 +279,10 @@ a.btn:hover{border-color:var(--text)}
 .top-inner{column-gap:14px}
 .filters{grid-template-columns:repeat(4,minmax(0,1fr))}
 .filters label:first-child{grid-column:1/-1}
-.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpis{grid-template-columns:repeat(6,minmax(0,1fr))}
+.kpi:nth-child(-n+3){grid-column:span 2}
+.kpi:nth-child(n+4){grid-column:span 3;border-top:1px solid var(--line)}
 .kpi:nth-child(3){border-right:0}
-.kpi:nth-child(n+4){border-top:1px solid var(--line)}
 }
 @media(max-width:760px){
 .shell{padding:20px 16px 48px}
@@ -309,8 +311,9 @@ a.btn:hover{border-color:var(--text)}
 .stat strong{font-size:1.45rem}
 .grid.cards{grid-template-columns:1fr}
 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
-.kpi{border-right:1px solid var(--line)!important;border-top:0!important;border-bottom:1px solid var(--line)}
-.kpi:nth-child(2n){border-right:0!important}
+.kpi,.kpi:nth-child(-n+3),.kpi:nth-child(n+4){grid-column:auto;border-right:1px solid var(--line);border-top:0;border-bottom:1px solid var(--line)}
+.kpi:nth-child(2n){border-right:0}
+.kpi:last-child{grid-column:1/-1;border-right:0;border-bottom:0}
 .kpi-value{font-size:1.3rem}
 .cmp-bar{grid-template-columns:88px minmax(0,1fr) 46px}
 }
@@ -380,7 +383,7 @@ hr.thin{border:0;border-top:1px dashed var(--line);margin:6px 0}
 </a>
 <div class="qsearch" role="search">
 <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><circle cx="7" cy="7" r="5.2" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M11 11l3.6 3.6" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
-<input id="qs" type="search" autocomplete="off" spellcheck="false" placeholder="선수 이름으로 바로 찾기" aria-label="선수 빠른 검색" role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list">
+<input id="qs" type="search" autocomplete="off" spellcheck="false" placeholder="선수 이름으로 바로 찾기 (MLB는 영문)" aria-label="선수 빠른 검색" role="combobox" aria-expanded="false" aria-controls="qs-list" aria-autocomplete="list">
 <kbd aria-hidden="true">/</kbd>
 <ul id="qs-list" class="qs-list" role="listbox" hidden></ul>
 </div>
@@ -3731,7 +3734,7 @@ return;
 list.innerHTML = res.length
 ? res.map((p,i) => `<li role="none"><a role="option" id="${list.id}-${i}" aria-selected="false" href="${esc(quickHref(input,p))}">${logo(teamOf(p.league,p.team))}<span><span class="player-name">${markName(p.name,q)}</span><br><small class="muted">${esc(leagueName(p.league))} · ${esc(teamOf(p.league,p.team).ko)} · ${esc(posText(p))}</small></span><span class="qs-meta">${warLabel(p.league)} ${fmt(p.war,1)}</span></a></li>`).join("") +
 (input.dataset.mode === "player" ? `<li class="qs-foot" role="none">Enter: 상세 검색에서 '${esc(q)}' 전체 결과 보기</li>` : "")
-: `<li class="qs-foot" role="none">'${esc(q)}'와 일치하는 선수가 없습니다. 성 또는 이름 일부만 입력해 보세요.</li>`;
+: `<li class="qs-foot" role="none">'${esc(q)}'와 일치하는 선수가 없습니다. 이름 일부만 입력해 보세요. MLB 선수는 영문 이름으로 찾습니다(예: Ohtani).</li>`;
 list.hidden = false;
 input.setAttribute("aria-expanded","true");
 }
@@ -3756,6 +3759,7 @@ if (qs) { e.preventDefault(); qs.focus(); }
 return;
 }
 if (!(t.matches && t.matches(".qsearch input"))) return;
+if (e.isComposing || e.keyCode === 229) return;
 if (e.key === "ArrowDown" || e.key === "ArrowUp") {
 e.preventDefault();
 if (quickList(t).hidden) openQuick(t);
