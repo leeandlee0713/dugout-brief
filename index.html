@@ -605,6 +605,7 @@ table.allstar th[scope=row]{white-space:nowrap}
 .final-list li{padding:6px 10px;border:1px solid var(--line);border-radius:10px}
 .final-list .num{font-weight:800;margin-right:4px}
 .section-title{margin:0 0 12px}
+.scroll-list{max-height:440px;overflow:auto;padding-right:6px}
 </style>
 </head>
 <body>
@@ -1874,7 +1875,7 @@ ${note("고교야구는 리그 순위표가 없어 대한야구소프트볼협�
 <h2>올해 대회</h2>
 <span class="pill">${fmt(tour.length)}개 대회</span>
 </div>
-${tour.length ? `<ul class="brief-list">${tour.map(t => `<li>${esc(t.name)} <span class="muted small">· 참가 ${fmt(t.teams)}개교${t.leader ? " · 성적 1위 " + esc(t.leader) : ""}</span></li>`).join("")}</ul>` : empty("대회 정보가 없습니다.")}
+${tour.length ? `<ul class="brief-list scroll-list">${tour.map(t => `<li>${esc(t.name)} <span class="muted small">· 참가 ${fmt(t.teams)}개교${t.leader ? " · 성적 1위 " + esc(t.leader) : ""}</span></li>`).join("")}</ul>` : empty("대회 정보가 없습니다.")}
 </section>
 </div>`;
 }

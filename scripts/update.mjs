@@ -1,7 +1,7 @@
 // DUGOUT BRIEF data updater — runs hourly in GitHub Actions (Node 20+).
 // Writes data/* in the formats index.html reads. Each source fails independently.
 import fs from "node:fs";
-import { D, S, log, readJSON, writeIfChanged, kstISO, SEASON, HH, NOW } from "./lib.mjs";
+import { D, S, log, readJSON, writeIfChanged, kstISO, SEASON, HH, NOW, IN_SEASON } from "./lib.mjs";
 import { updateKBO } from "./kbo.mjs";
 import { updateMLB } from "./mlb.mjs";
 import { updateNPB, NPB_TEAMS } from "./npb.mjs";
@@ -81,6 +81,7 @@ const LGN = { kbo: "KBO", hs: "고교", mlb: "MLB", npb: "NPB" };
 const head = (k, n) => (news[k] || []).slice(0, n).map(x => `[${LGN[k.split("_")[0]]}] ${x.title} (${x.source})`);
 if ((news.kbo_today || []).length) meta.briefing = { ...meta.briefing, today: [...head("kbo_today", 3), ...head("mlb_today", 2)], week: [...head("kbo_week", 3), ...head("mlb_week", 2)] };
 meta.season = SEASON;
+meta.note = `${SEASON} 시즌 기록 기준${IN_SEASON ? "(시즌 진행 중, 매시간 갱신)" : "(비시즌 · 최종 기록)"}. KBO는 KBO 공식 기록실, 고교야구는 대한야구소프트볼협회, MLB는 MLB 공식 Stats API, NPB는 NPB 공식 사이트에서 수집합니다. KBO·고교·NPB의 WAR는 공개 기록으로 계산한 추정치(eWAR)입니다.`;
 if (changed || JSON.stringify({ ...meta, updated: "" }) !== oldMeta) {
   meta.updated = kstISO;
   fs.writeFileSync(D("meta.json"), JSON.stringify(meta));
