@@ -1,0 +1,62 @@
+// Offline regression checks for ratings, published data, and actual app render functions.
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+import {fileURLToPath} from 'node:url';
+import {analyzeHS,rateGames} from './hs-analysis.mjs';
+const root=fileURLToPath(new URL('../',import.meta.url));
+const read=f=>fs.readFileSync(root+f,'utf8');
+const json=f=>JSON.parse(read(f));
+const html=read('index.html');
+let script=html.split('<script>')[1].split('</script>')[0];
+script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText};\n}';
+const context=vm.createContext({console,URL,Intl,setTimeout,clearTimeout,document:{addEventListener(){},querySelector(){return {addEventListener(){}}}},window:{addEventListener(){}},localStorage:{getItem(){return null}},location:{hash:''}});
+vm.runInContext(script,context);
+const a=context.app,data={};
+for(const f of a.FILES){if(fs.existsSync(root+'data/'+f))data[f]=f.endsWith('.json')?json('data/'+f):read('data/'+f);}
+a.build(data);assert.equal(a.db.issues.length,0,JSON.stringify(a.db.issues));
+for(const l of ['kbo','mlb','npb'])a.db.careers[l]=json('data/careers_'+l+'.json');
+const cache=json('scripts/hs_cache.json'),meta=data['meta.json'],analysis=analyzeHS(cache,meta);
+assert.deepEqual(analysis.coverage,meta.hsCoverage);
+assert.deepEqual(analysis.games,data['hs_games.json']);
+assert.deepEqual(analysis.details,data['hs_details.json']);
+assert.deepEqual(analysis.scopes,meta.hsEloScopes);
+assert.equal(analysis.coverage.invalidGames,0);
+assert.equal(analysis.coverage.games,analysis.coverage.nationalGames+analysis.coverage.weekendGames);
+assert.equal(analysis.coverage.schools,a.db.teams.hs.length);
+for(const [scope,rows] of Object.entries(analysis.scopes)){
+ assert.ok(Math.abs(rows.reduce((s,t)=>s+t.rating,0)-1500*rows.length)<1e-7,'zero sum '+scope);
+ assert.ok(rows.every(r=>Number.isFinite(r.rating)&&r.g===r.w+r.l+r.d&&r.ab));
+ assert.equal(rows.reduce((s,r)=>s+r.rs,0),rows.reduce((s,r)=>s+r.ra,0));
+ assert.deepEqual(rateGames(Object.fromEntries(Object.entries(cache.games).reverse()),scope),rateGames(cache.games,scope),'stable order');
+}
+const base={a:'A',b:'B',as:3,bs:1,d:'2026.01.01',t:'전국대회',r:'1회전'};
+const win=rateGames({1:base});assert.equal(win[0].ko,'A');assert.ok(win[0].rating>1500);
+assert.equal(rateGames({1:{...base,as:1,bs:1}}).find(t=>t.ko==='A').rating,1500);
+assert.equal(rateGames({1:{...base,as:-1}}).length,0);
+assert.equal(rateGames({1:{...base,t:'고교야구 주말리그'}},'national').length,0);
+const mismatch=[];
+for(const p of a.db.players.filter(p=>p.league==='hs')){
+ const d=a.db.hsDetails[p.id];assert.ok(d,'missing HS split '+p.id);
+ const sum=(role,key)=>Object.values(d.splits).reduce((s,v)=>s+(v[role]?.[key]||0),0);
+ for(const [key,raw] of [['PA','타석'],['H','총안타'],['HR','홈런'],['RBI','타점']])if(p.h&&p.h[key]!==sum('h',raw))mismatch.push([p.id,key,p.h[key],sum('h',raw)]);
+ for(const [key,raw] of [['G','경기수'],['SO','탈삼진'],['W','승'],['L','패']])if(p.p&&p.p[key]!==sum('p',raw))mismatch.push([p.id,key,p.p[key],sum('p',raw)]);
+ if(p.p)assert.equal(p.p.outs,Math.round(sum('p','IP')*3));
+}
+assert.equal(mismatch.length,0,JSON.stringify(mismatch.slice(0,8)));
+let routes=0;
+const check=(html,label)=>{assert.ok(html.length>10,label);assert.ok(!/\b(?:undefined|NaN|Infinity)\b/.test(html),label+' invalid value');routes++;};
+check(a.renderHome(),'home');check(a.renderGlossary(),'glossary');
+for(const l of ['kbo','hs','mlb','npb']){
+ check(a.renderLeague(l),l);
+ for(const mode of ['all','u24']){const squad=a.allStarTeams(l,mode).flatMap(x=>Object.values(x));assert.equal(new Set(squad.map(x=>x.id)).size,squad.length,'duplicate all star');if(mode==='u24')assert.ok(squad.every(x=>x.age<=24));}
+ for(const t of a.db.teams[l])check(a.renderTeam(l,t.ab),l+t.ab);
+}
+for(const p of a.db.players){check(a.renderPlayer(p.id),p.id);assert.ok(a.oneLine(p,p.h?'h':'p').length>12,'empty intro '+p.id);if(p.league==='hs'&&p.p)assert.ok(!/세이브|홀드|>선발</.test(a.seasonCards(p,'p')),'invented HS pitching fields');}
+for(const scope of ['all','national','weekend'])for(const region of ['all',...new Set(meta.hsWeekend.map(x=>x.region))]){a.state.hsScope=scope;a.state.hsRegion=region;check(a.hsStandings(a.db.teams.hs),scope+region);}
+assert.ok(!/u21|21세 이하|80백분위/i.test(html));
+assert.equal(a.topText(80),'상위 20%');
+assert.equal(a.topText(0),'상위 100%');
+const curated=a.db.players.filter(p=>a.writtenIntro(p));assert.equal(curated.length,Object.keys(a.db.editorial.players).length,'stale editorial');
+const first=curated[0],old=first.team;first.team='CHANGED';assert.equal(a.writtenIntro(first),null,'stale intro must fall back');first.team=old;
+console.log(JSON.stringify({ok:true,players:a.db.players.length,curated:curated.length,routesChecked:routes,coverage:analysis.coverage},null,2));

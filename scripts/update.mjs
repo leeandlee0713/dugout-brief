@@ -6,6 +6,7 @@ import { updateKBO } from "./kbo.mjs";
 import { updateMLB } from "./mlb.mjs";
 import { updateNPB, NPB_TEAMS } from "./npb.mjs";
 import { updateHS } from "./hs.mjs";
+import { analyzeHS } from "./hs-analysis.mjs";
 import { updateNews } from "./news.mjs";
 
 const only = (process.env.ONLY || "").split(",").filter(Boolean); // e.g. ONLY=news,mlb
@@ -65,7 +66,12 @@ await step("hs", async () => {
   const h = await updateHS({ hsCache });
   w("hs_hit.txt", lines(h.hitLines)); w("hs_pit.txt", lines(h.pitLines));
   meta.hsTeams = h.hsTeams; meta.hsTournaments = h.tournaments;
-  meta.hsWeekend = h.weekend; meta.hsElo = h.eloRows; meta.hsNational = h.national;
+  const analysis = analyzeHS(hsCache, { ...meta, season: SEASON });
+  meta.hsTeams = analysis.teams; meta.hsWeekend = analysis.weekend;
+  meta.hsElo = analysis.scopes.all; meta.hsEloScopes = analysis.scopes;
+  meta.hsNational = analysis.national; meta.hsCoverage = analysis.coverage;
+  w("hs_details.json", JSON.stringify(analysis.details));
+  w("hs_games.json", JSON.stringify(analysis.games));
   status.ok.hs = `${h.hitLines.length} hitters, ${h.pitLines.length} pitchers, ${h.hsTeams.length} schools`;
 });
 
@@ -95,3 +101,4 @@ status.changed = changed;
 fs.writeFileSync(D("status.json"), JSON.stringify(status, null, 1));
 log("done", JSON.stringify(status));
 if (Object.keys(status.errors).length && !Object.keys(status.ok).length) process.exit(1);
+

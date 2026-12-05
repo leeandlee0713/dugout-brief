@@ -82,7 +82,8 @@ async function hsGames(hsCache) {
       const sc = [...body.matchAll(/class="score">\s*(\d+)\s*</g)].map(x => +x[1]);
       if (sc.length !== 2) continue; // not played yet
       const g = hsCache.games[id] ||= { as: sc[0], bs: sc[1] };
-      if (!g.t) {
+      g.as = sc[0]; g.bs = sc[1];
+      if (!g.t || !g.a || !g.b || !g.d) {
         try {
           const { text: bx } = await getText(`${KS}/game/box_score?game_idx=${id}`);
           g.t = strip(bx.match(/property="og:title" content="([^"]*)"/)?.[1] || "");
@@ -145,6 +146,7 @@ function nationalResults(games) {
 }
 
 export async function updateHS({ hsCache }) {
+  if (hsCache.season && hsCache.season !== SEASON) { hsCache.t = {}; hsCache.roster = {}; hsCache.games = {}; hsCache.months = {}; }
   hsCache.t ||= {};
   hsCache.roster ||= {};
   hsCache.season = SEASON;
@@ -257,3 +259,4 @@ export async function updateHS({ hsCache }) {
   log("HS fetched tournaments", fetched, "rosters", rf, "hitters", hitLines.length, "pitchers", pitLines.length);
   return { hitLines, pitLines, hsTeams, tournaments, weekend, eloRows, national, changed: fetched > 0 || rf > 0 || newBoxes > 0 };
 }
+
