@@ -1,0 +1,3418 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="KBO와 MLB의 팀, 선수, 리그 흐름을 한곳에서 살펴보는 개인 야구 분석실.">
+<title>DUGOUT BRIEF · 야구 분석실</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700;800;900&family=Oswald:wght@400;500;600;700&display=swap">
+<style>
+:root{
+color-scheme:light dark;
+--bg:light-dark(#eef3f0,#091710);
+--surface:light-dark(#fff,#10231a);
+--subtle:light-dark(#e5eee8,#193126);
+--text:light-dark(#182b21,#eef5ef);
+--muted:light-dark(#53665b,#a7bbad);
+--line:light-dark(#cad9ce,#2c4435);
+--green:light-dark(#15633d,#9cdeb2);
+--orange:light-dark(#a5470b,#ffab66);
+--orange-bg:light-dark(#fff0e1,#412b19);
+--red:light-dark(#b33747,#ff9aa3);
+--blue:light-dark(#245f91,#9dc9ff);
+--shadow:0 8px 30px #001b0a08;
+--radius:16px;
+}
+html[data-theme="dark"]{color-scheme:dark}
+html[data-theme="light"]{color-scheme:light}
+*{box-sizing:border-box}
+html{scroll-padding-top:150px}
+body{
+margin:0;
+background:var(--bg);
+color:var(--text);
+font:400 16px/1.65 "Noto Sans KR",system-ui,sans-serif;
+}
+button,input,select{font:inherit}
+a{color:inherit;text-decoration:none}
+button,a,input,select{-webkit-tap-highlight-color:transparent}
+button{cursor:pointer}
+button:disabled{cursor:default;opacity:.5}
+button,input,select{color:var(--text)}
+button:focus-visible,
+a:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible{
+outline:3px solid var(--orange);
+outline-offset:3px;
+}
+button{
+border:1px solid var(--line);
+border-radius:9px;
+background:var(--surface);
+padding:8px 13px;
+}
+button:hover,a.card:hover{border-color:var(--green)}
+a:hover .player-name,.text-link:hover{text-decoration:underline}
+input,select{
+width:100%;
+min-width:0;
+border:1px solid var(--line);
+border-radius:9px;
+background:var(--surface);
+padding:11px 12px;
+}
+select{
+appearance:none;
+padding-right:32px;
+background-image:
+linear-gradient(45deg,transparent 50%,var(--muted) 50%),
+linear-gradient(135deg,var(--muted) 50%,transparent 50%);
+background-position:calc(100% - 17px) 50%,calc(100% - 12px) 50%;
+background-size:5px 5px;
+background-repeat:no-repeat;
+}
+h1,h2,h3,p{margin:0}
+h1{
+font-size:clamp(1.75rem,4vw,2.65rem);
+letter-spacing:-.06em;
+line-height:1.25;
+}
+h2{font-size:1.17rem;letter-spacing:-.035em}
+h3{font-size:1rem}
+small,.small{font-size:.875rem}
+.muted{color:var(--muted)}
+.num{
+font-family:"Oswald","Noto Sans KR",sans-serif;
+font-variant-numeric:tabular-nums;
+letter-spacing:.02em;
+}
+.accent{color:var(--orange)}
+.text-link{color:var(--green)}
+.skip{
+position:fixed;
+left:16px;
+top:-80px;
+z-index:100;
+background:var(--surface);
+padding:12px;
+}
+.skip:focus{top:10px}
+.topbar{
+position:sticky;
+top:0;
+z-index:20;
+border-bottom:1px solid var(--line);
+background:var(--surface);
+}
+.top-inner{
+max-width:1440px;
+margin:auto;
+padding:15px 28px;
+display:flex;
+align-items:center;
+gap:26px;
+flex-wrap:wrap;
+}
+.brand{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.brand-mark{
+width:38px;
+height:38px;
+display:grid;
+place-items:center;
+background:#18482f;
+color:#fff;
+border:1px solid #6a987b;
+border-radius:50%;
+font-family:"Oswald",sans-serif;
+font-weight:600;
+}
+.brand-name{
+font-family:"Oswald",sans-serif;
+font-size:1.25rem;
+letter-spacing:.04em;
+}
+.brand-name b{color:var(--orange);font-weight:500}
+.nav{
+display:flex;
+gap:4px;
+overflow-x:auto;
+max-width:100%;
+scrollbar-width:thin;
+}
+.nav a{
+padding:9px 12px;
+white-space:nowrap;
+font-size:.9375rem;
+font-weight:600;
+border-radius:7px;
+}
+.nav a[aria-current="page"]{
+background:var(--subtle);
+color:var(--green);
+}
+.update{
+margin-left:auto;
+display:flex;
+align-items:center;
+gap:12px;
+font-size:.8125rem;
+color:var(--muted);
+}
+.update time{display:block}
+.update button{white-space:nowrap;font-size:.875rem}
+.shell{
+max-width:1320px;
+margin:0 auto;
+padding:30px 28px 60px;
+min-width:0;
+}
+.page-head{
+display:flex;
+justify-content:space-between;
+align-items:end;
+gap:18px;
+margin-bottom:25px;
+}
+.page-head p{margin-top:10px;color:var(--muted)}
+.eyebrow{
+font-size:.8125rem;
+font-weight:700;
+letter-spacing:.12em;
+margin-bottom:8px;
+color:var(--green);
+}
+.hero{
+background:#123c29;
+color:#f4faf5;
+padding:30px;
+border-radius:18px;
+display:grid;
+grid-template-columns:1fr auto;
+gap:20px;
+margin-bottom:24px;
+position:relative;
+overflow:hidden;
+}
+.hero:after{
+content:"";
+width:190px;
+height:190px;
+border:1px solid #80a98b44;
+position:absolute;
+right:-100px;
+bottom:-110px;
+transform:rotate(45deg);
+pointer-events:none;
+}
+.hero p{color:#c2d8c8;margin-top:12px;max-width:780px}
+.hero .eyebrow{color:#b5d3bf}
+.hero .hero-number{
+font-size:3.7rem;
+line-height:1.1;
+text-align:right;
+color:#ffad70;
+}
+.hero aside{text-align:right;align-self:center;z-index:1}
+.hero a{color:#fff}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.spread{justify-content:space-between}
+.section{margin-top:26px}
+.section-head{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:12px;
+flex-wrap:wrap;
+margin-bottom:14px;
+}
+.grid{display:grid;gap:18px;min-width:0}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.main-grid{grid-template-columns:minmax(0,1.55fr) minmax(0,1fr)}
+.grid.cards{
+grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));
+}
+.card{
+min-width:0;
+border:1px solid var(--line);
+border-radius:var(--radius);
+background:var(--surface);
+padding:22px;
+box-shadow:var(--shadow);
+}
+.card-title{
+display:flex;
+align-items:center;
+justify-content:space-between;
+gap:10px;
+flex-wrap:wrap;
+margin-bottom:17px;
+}
+.tabs{display:flex;gap:6px;flex-wrap:wrap}
+.tabs button{font-size:.875rem;padding:7px 12px}
+.tabs button[aria-pressed="true"]{
+background:var(--text);
+color:var(--surface);
+border-color:var(--text);
+}
+.tabs.large button{padding:9px 19px;font-weight:700}
+.pill{
+display:inline-flex;
+align-items:center;
+border:1px solid var(--line);
+border-radius:5px;
+padding:2px 7px;
+font-size:.75rem;
+white-space:nowrap;
+color:var(--muted);
+}
+.tier{
+display:inline-block;
+border-radius:4px;
+padding:3px 7px;
+font-size:.75rem;
+font-weight:600;
+white-space:nowrap;
+}
+.tier-elite{background:var(--orange-bg);color:var(--orange)}
+.tier-ace{background:light-dark(#e8edf9,#20344d);color:var(--blue)}
+.tier-regular{background:var(--subtle);color:var(--green)}
+.tier-squad{background:var(--bg);color:var(--muted)}
+.logo{
+flex-shrink:0;
+width:38px;
+height:38px;
+border-radius:50%;
+background:var(--team,#465a4d);
+display:inline-grid;
+place-items:center;
+color:#fff;
+font:600 .85rem "Oswald",sans-serif;
+text-shadow:0 1px 3px #000,0 0 4px #000;
+}
+.logo.big{width:64px;height:64px;font-size:1.25rem}
+.team-label{display:flex;align-items:center;gap:10px;min-width:0}
+.team-label strong{overflow-wrap:anywhere}
+.rank-list{list-style:none;padding:0;margin:0}
+.rank-list li{
+display:flex;
+align-items:center;
+gap:12px;
+padding:12px 0;
+border-bottom:1px solid var(--line);
+}
+.rank-list li:last-child{border-bottom:0}
+.rank-number{
+font:500 1.3rem "Oswald",sans-serif;
+color:var(--muted);
+width:24px;
+flex-shrink:0;
+text-align:right;
+}
+.rank-list li:first-child .rank-number{color:var(--orange)}
+.rank-detail{flex:1;min-width:0}
+.rank-detail small{display:block;color:var(--muted)}
+.rank-value{
+text-align:right;
+font:500 1.5rem "Oswald",sans-serif;
+white-space:nowrap;
+}
+.player-name{font-weight:600;overflow-wrap:anywhere}
+.table-wrap{
+overflow-x:auto;
+max-width:100%;
+border:1px solid var(--line);
+border-radius:10px;
+scrollbar-width:thin;
+}
+table{
+width:100%;
+border-collapse:collapse;
+font-size:.875rem;
+white-space:nowrap;
+}
+th,td{
+padding:12px 14px;
+border-bottom:1px solid var(--line);
+text-align:right;
+}
+th{
+background:var(--subtle);
+font-weight:500;
+color:var(--muted);
+}
+th:first-child,td:first-child{text-align:left}
+td.num{font-size:1rem}
+tbody tr:last-child td{border-bottom:0}
+tbody tr:hover{background:var(--subtle)}
+th button{
+background:transparent;
+border:0;
+padding:2px;
+color:inherit;
+font-size:.875rem;
+white-space:nowrap;
+}
+th[aria-sort="ascending"],th[aria-sort="descending"]{color:var(--green)}
+.table-wrap .player-cell{text-align:left;min-width:150px}
+.table-wrap .left{text-align:left}
+.stat-grid{
+display:grid;
+grid-template-columns:repeat(4,minmax(0,1fr));
+gap:12px;
+}
+.stat{
+border:1px solid var(--line);
+background:var(--surface);
+padding:18px;
+border-radius:12px;
+min-width:0;
+}
+.stat small{display:block;color:var(--muted)}
+.stat strong{
+display:block;
+text-align:right;
+font:500 2.05rem "Oswald",sans-serif;
+margin-top:7px;
+}
+.stat em{
+display:block;
+font-size:.75rem;
+font-style:normal;
+color:var(--muted);
+text-align:right;
+margin-top:4px;
+}
+.brief-list{margin:0;padding-left:22px}
+.brief-list li{padding:8px 0}
+.note{
+color:var(--muted);
+font-size:.875rem;
+margin-top:12px;
+overflow-wrap:anywhere;
+}
+.empty{
+padding:30px 15px;
+text-align:center;
+color:var(--muted);
+border:1px dashed var(--line);
+border-radius:10px;
+line-height:1.8;
+}
+.notice{
+border:1px solid var(--line);
+border-left:3px solid var(--orange);
+background:var(--surface);
+border-radius:10px;
+padding:14px 18px;
+margin-bottom:22px;
+font-size:.875rem;
+}
+.notice summary{cursor:pointer;font-weight:600}
+.notice ul{margin-bottom:0;padding-left:20px}
+.filters{
+display:grid;
+grid-template-columns:2fr repeat(4,minmax(0,1fr));
+gap:12px;
+margin-bottom:18px;
+}
+.filters label{font-size:.875rem;color:var(--muted)}
+.filters label span{display:block;margin-bottom:6px}
+.news-item{padding:17px 0;border-bottom:1px solid var(--line)}
+.news-item:last-child{border-bottom:0}
+.news-item h3{font-size:1rem;margin:7px 0}
+.news-item p{font-size:.9375rem;color:var(--muted);margin:8px 0}
+.news-meta{
+font-size:.8125rem;
+color:var(--muted);
+display:flex;
+gap:10px;
+flex-wrap:wrap;
+}
+.news-list{
+display:grid;
+grid-template-columns:repeat(2,minmax(0,1fr));
+gap:16px;
+}
+.news-list .news-item{
+padding:22px;
+border:1px solid var(--line);
+border-radius:12px;
+background:var(--surface);
+}
+.bar-row{margin:18px 0}
+.bar-row .row{font-size:.875rem}
+.track{
+height:9px;
+border-radius:20px;
+background:var(--subtle);
+overflow:hidden;
+margin-top:8px;
+}
+.fill{height:100%;border-radius:20px;background:var(--green)}
+.profile-grid{
+display:grid;
+grid-template-columns:repeat(3,minmax(0,1fr));
+gap:16px;
+}
+.profile-grid dt{color:var(--muted);font-size:.8125rem}
+.profile-grid dd{margin:4px 0 0;overflow-wrap:anywhere}
+.quote{
+font-size:1.15rem;
+font-weight:600;
+border-left:3px solid var(--orange);
+padding-left:16px;
+}
+.roadmap{
+display:grid;
+grid-template-columns:repeat(5,minmax(0,1fr));
+gap:8px;
+margin:20px 0;
+}
+.roadmap button{text-align:left;padding:14px;background:var(--surface)}
+.roadmap button[aria-pressed="true"]{
+background:var(--subtle);
+border-color:var(--green);
+}
+.roadmap small{display:block;color:var(--muted)}
+.column-card{display:flex;flex-direction:column;gap:12px}
+.column-card p{color:var(--muted);font-size:.9375rem}
+.column-card .row:last-child{margin-top:auto}
+.article{max-width:860px;margin:auto}
+.article-header{margin:24px 0}
+.article-header p{margin-top:18px;color:var(--muted)}
+.prose{font-size:1rem;line-height:1.95;overflow-wrap:anywhere}
+.prose h2,.prose h3,.prose h4{margin:28px 0 12px}
+.prose p{margin:14px 0}
+.prose ul{padding-left:22px}
+.prose .table-wrap{margin:20px 0;line-height:1.65}
+.prose table{white-space:normal;min-width:480px}
+.refs{padding-left:22px;overflow-wrap:anywhere}
+.refs li{margin:8px 0}
+.footer{
+border-top:1px solid var(--line);
+padding-top:24px;
+margin-top:40px;
+color:var(--muted);
+font-size:.8125rem;
+}
+.footer summary{cursor:pointer;font-size:.875rem}
+.footer p{margin-top:10px}
+.skeleton{
+height:130px;
+background:var(--subtle);
+border-radius:14px;
+animation:pulse 1.5s ease-in-out infinite;
+}
+.skeleton.hero-sk{height:185px;margin-bottom:20px}
+.sr-only{
+position:absolute;
+width:1px;
+height:1px;
+padding:0;
+overflow:hidden;
+clip:rect(0,0,0,0);
+white-space:nowrap;
+border:0;
+}
+.toast{
+position:fixed;
+bottom:22px;
+left:50%;
+transform:translateX(-50%);
+background:var(--text);
+color:var(--surface);
+border-radius:9px;
+padding:12px 18px;
+z-index:50;
+max-width:calc(100% - 32px);
+font-size:.875rem;
+box-shadow:var(--shadow);
+}
+.toast:empty{display:none}
+@keyframes pulse{50%{opacity:.45}}
+@media(min-width:901px){
+.nav{flex:1}
+.top-inner{gap:18px}
+.nav a{padding-inline:10px}
+}
+@media(max-width:1100px){
+.update{font-size:.75rem}
+.top-inner{gap:12px}
+.nav{order:3;flex-basis:100%}
+.filters{grid-template-columns:repeat(4,minmax(0,1fr))}
+.filters label:first-child{grid-column:1/-1}
+}
+@media(max-width:760px){
+.shell{padding:22px 16px 45px}
+.top-inner{padding:12px 16px}
+.grid.two,.grid.main-grid,.news-list{grid-template-columns:1fr}
+.hero{padding:24px;grid-template-columns:1fr}
+.hero aside{display:none}
+.stat-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.card{padding:18px}
+.page-head{align-items:start;flex-direction:column}
+.profile-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.roadmap{display:flex;overflow-x:auto;padding-bottom:6px}
+.roadmap button{min-width:112px}
+.filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+.nav a{padding:7px 11px}
+.update{gap:8px}
+.update-label{display:none}
+.brand-name{font-size:1.1rem}
+.brand-mark{width:32px;height:32px}
+.update button{padding:6px 8px}
+.update time{max-width:135px;font-size:.75rem}
+.stat strong{font-size:1.8rem}
+.hero h1{font-size:1.9rem}
+.grid.cards{grid-template-columns:1fr}
+}
+@media(prefers-reduced-motion:reduce){
+*{animation:none!important;scroll-behavior:auto!important}
+}
+
+.gl-term{cursor:help;text-decoration:underline dotted;text-underline-offset:3px}
+.gl-term:hover,.gl-term:focus-visible{color:var(--green);outline:none}
+.gl-q{display:inline-grid;place-items:center;width:16px;height:16px;margin-left:4px;border-radius:50%;font-size:10px;font-weight:700;background:rgba(127,127,127,.18);cursor:help;vertical-align:middle}
+#gl-pop{position:fixed;z-index:1000;background:var(--surface);color:inherit;border:1px solid rgba(127,127,127,.3);border-radius:14px;padding:14px 16px 12px;box-shadow:0 18px 50px rgba(0,0,0,.25);max-height:70vh;overflow:auto}
+#gl-pop.sheet{left:0!important;right:0;bottom:0;top:auto!important;width:auto!important;border-radius:18px 18px 0 0;max-height:75vh}
+#gl-pop .gl-card{border:0;padding:0;background:none}
+.gl-close{position:absolute;right:10px;top:8px;border:0;background:none;font-size:22px;cursor:pointer;color:inherit}
+.gl-grid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(300px,1fr))}
+.gl-card{border:1px solid rgba(127,127,127,.22);border-radius:14px;padding:14px 16px;background:var(--surface)}
+.gl-head{display:flex;flex-wrap:wrap;gap:8px;align-items:baseline;margin-bottom:8px;padding-right:20px}
+.gl-label{font-weight:800;font-size:1.15em}
+.gl-kid{background:rgba(250,204,21,.14);border-radius:10px;padding:8px 10px;margin:0 0 8px;line-height:1.55}
+.gl-dl{margin:0;display:grid;gap:4px}
+.gl-dl dt{font-weight:700;font-size:.85em;opacity:.75;margin-top:4px}
+.gl-dl dd{margin:0;line-height:1.55}
+</style>
+</head>
+<body>
+<a class="skip" href="#main" id="skip-link">본문으로 이동</a>
+
+<header class="topbar">
+<div class="top-inner">
+<a class="brand" href="#home" aria-label="더그아웃 브리프 홈">
+<span class="brand-mark" aria-hidden="true">DB</span>
+<span class="brand-name">DUGOUT <b>BRIEF</b></span>
+</a>
+<nav class="nav" aria-label="주요 메뉴">
+<a href="#home">홈</a>
+<a href="#kbo">KBO</a>
+<a href="#mlb">MLB</a>
+<a href="#search">선수 검색</a>
+<a href="#news">뉴스</a>
+<a href="#columns">칼럼</a>
+<a href="#glossary">용어사전</a>
+</nav>
+<div class="update">
+<div>
+<span class="update-label">데이터 기준:</span>
+<time id="updated">파일 불러오는 중</time>
+</div>
+<button type="button" data-action="reload">새로고침</button>
+</div>
+</div>
+</header>
+
+<main id="main" class="shell" tabindex="-1">
+<div id="issues"></div>
+<div id="app" aria-busy="true">
+<p class="sr-only">분석 데이터를 불러오고 있습니다.</p>
+<div class="skeleton hero-sk"></div>
+<div class="grid two">
+<div class="skeleton"></div>
+<div class="skeleton"></div>
+</div>
+</div>
+<footer class="footer">
+<details>
+<summary>데이터와 분석 기준</summary>
+<p>같은 폴더의 data 디렉터리에 있는 파일만 읽습니다. 새로고침하면 8개 파일을 다시 읽으며, 실시간 경기 중계나 외부 API 연결은 제공하지 않습니다. 파일을 직접 연 경우 브라우저가 데이터 접근을 차단할 수 있으므로 정적 HTTP 환경에서 실행하세요.</p>
+<p>KBO 타자: AVG=H/AB, OBP=(H+BB+HBP)/(AB+BB+HBP+SF), SLG=(1B+2×2B+3×3B+4×HR)/AB. wOBA=(0.69×BB+0.72×HBP+0.89×1B+1.27×2B+1.62×3B+2.10×HR)/(AB+BB+HBP+SF). 리그 wOBA는 전체 합계로 계산합니다. wRAA=(wOBA−리그 wOBA)/1.2×PA, 추정 wRC+=100×(wRAA/PA+0.12)/0.12.</p>
+<p>KBO 타자 추정 WAR=(wRAA+포지션 보정×PA/600+20×PA/600)/10. 600타석당 포지션 보정은 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5런입니다. 복수 포지션은 첫 번째 식별 가능 포지션을 적용하며, 미분류 포지션은 0런을 적용합니다. 실제 수비·주루 기여는 별도로 반영하지 않습니다.</p>
+<p>KBO 투수: ERA=ER×9/IP, WHIP=(H+BB)/IP, K/9=SO×9/IP. FIP=(13×HR+3×(BB+HBP)−2×SO)/IP+C. C는 입력된 전체 투수의 리그 ERA와 리그 FIP가 일치하도록 보정합니다. 추정 WAR는 선발((리그 ERA+1.0−FIP)×IP/9)/9.5, 구원((리그 ERA+0.6−FIP)×IP/9)/9.5입니다. 선발은 G&gt;0이고 GS≥G/2인 투수입니다.</p>
+<p>MLB WAR·wRC+·FIP는 제공된 값을 사용합니다. MLB 이닝 185.1은 185⅓이닝, KBO 이닝 162.333은 약 162⅓이닝으로 해석하고 화면에는 아웃카운트에 맞춰 표기합니다. KBO 팀 OPS는 원시 기록을 합산해 계산하며, MLB 팀 OPS는 타석 가중 평균인 근사값입니다. MLB 팀 ERA는 이닝 가중 평균입니다.</p>
+<p>티어는 투타 통합 WAR 순위 기준입니다. 리그 상위 4%(인원수 올림)는 KBO 국대 레벨·MLB 올스타 레벨, 그다음 팀 내 1·2위이면서 WAR≥2는 팀 에이스, 그다음 PA≥350 또는 GS≥15 또는 구원 G≥45는 주전, 나머지는 스쿼드 멤버입니다. 동률은 선수 식별자 순으로 구분합니다. 투타 겸업 선수는 타격·투구 WAR를 합산합니다. 티어는 실제 대표 선발 여부를 뜻하지 않습니다.</p>
+<p>모든 순위와 백분위는 제공된 파일의 선수만을 기준으로 합니다. 홈의 기간 선택은 브리핑과 관찰 목록에만 적용되며 선수 순위는 시즌 누적입니다. 규정 타석은 KBO 446·MLB 502, 규정 이닝은 KBO 144·MLB 162입니다. 누락된 파일이나 선수는 계산 범위를 축소합니다.</p>
+</details>
+<p>DUGOUT BRIEF · 경기를 놓쳐도, 흐름은 놓치지 않도록.</p>
+</footer>
+</main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+"use strict";
+
+const $ = s => document.querySelector(s);
+
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({
+"&":"&amp;",
+"<":"&lt;",
+">":"&gt;",
+'"':"&quot;",
+"'":"&#39;"
+}[c]));
+
+const finite = v => typeof v === "number" && Number.isFinite(v);
+
+const num = v =>
+v === null || v === undefined || String(v).trim() === ""
+? null
+: Number.isFinite(Number(v)) ? Number(v) : null;
+
+const divide = (a,b) => finite(a) && finite(b) && b > 0 ? a / b : null;
+
+const sum = (arr,key) =>
+arr.reduce((s,r) => s + (finite(r[key]) ? r[key] : 0), 0);
+
+const fmt = (v,d=0) => finite(v)
+? v.toLocaleString("ko-KR", {
+minimumFractionDigits:d,
+maximumFractionDigits:d
+})
+: "—";
+
+const rate = v => finite(v) ? v.toFixed(3).replace(/^0/,"") : "—";
+const leagueName = l => l === "kbo" ? "KBO" : "MLB";
+const safeId = v => /^[A-Za-z0-9-]+$/.test(String(v ?? ""));
+
+const safeURL = v => {
+try {
+if (!/^https:\/\//i.test(String(v))) return "";
+const u = new URL(v);
+return u.protocol === "https:" ? u.href : "";
+} catch {
+return "";
+}
+};
+
+const external = (url,label) => {
+const u = safeURL(url);
+return u
+? `<a class="text-link" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(label)}<span class="sr-only"> (새 탭)</span></a>`
+: `<span class="muted">${esc(label)} · 유효한 원문 링크 없음</span>`;
+};
+
+const empty = s => `<div class="empty">${esc(s)}</div>`;
+const note = s => `<p class="note">${esc(s)}</p>`;
+
+const POS = ["C","1B","2B","3B","SS","LF","CF","RF","DH","SP","RP"];
+
+const PN = {
+C:"포수",
+"1B":"1루수",
+"2B":"2루수",
+"3B":"3루수",
+SS:"유격수",
+LF:"좌익수",
+CF:"중견수",
+RF:"우익수",
+DH:"지명타자",
+SP:"선발투수",
+RP:"구원투수"
+};
+
+const ADJ = {
+C:12.5,
+SS:7.5,
+"2B":2.5,
+"3B":2.5,
+CF:2.5,
+LF:-7.5,
+RF:-7.5,
+"1B":-12.5,
+DH:-17.5
+};
+
+const LEVELS = ["입문","초급","중급","고급","전문가"];
+
+const FILES = [
+"mlb_hit.txt",
+"mlb_pit.txt",
+"kbo_hit.txt",
+"kbo_pit.txt",
+"meta.json",
+"news.json",
+"profiles.json",
+"columns.json",
+"kbo_hit_detail.txt",
+"kbo_pit_detail.txt",
+"glossary.json"
+];
+
+const SCHEMA = {
+mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
+mlb_pit:"name team age G GS IP W L SV HLD ERA WHIP SO FIP WAR",
+kbo_hit:"pid name team pos age G PA AB R H 2B 3B HR RBI SB BB HBP SO SF GDP",
+kbo_pit:"pid name team age G GS W L SV HLD IP H HR BB HBP SO ER QS"
+};
+
+const db = {
+meta:{},
+news:{},
+profiles:{},
+columns:[],
+players:[],
+teams:{kbo:[],mlb:[]},
+lg:{kbo:{},mlb:{}},
+issues:[]
+};
+
+const state = {
+homeLeague:"kbo",
+period:"today",
+position:"C",
+leaderType:"hit",
+metric:"AVG",
+newsLeague:"kbo",
+newsPeriod:"today",
+level:"all",
+profileRole:"hit",
+search:{
+q:"",
+league:"all",
+team:"all",
+pos:"all",
+tier:"all",
+sort:"war",
+dir:-1
+}
+};
+
+let ready = false;
+let toastTimer;
+let searchTimer;
+
+const readSet = new Set();
+
+try {
+const v = JSON.parse(localStorage.getItem("dugout-brief-read-v1") || "[]");
+if (Array.isArray(v)) {
+v.filter(x => typeof x === "string").forEach(x => readSet.add(x));
+}
+} catch {}
+
+function toast(s) {
+$("#toast").textContent = s;
+clearTimeout(toastTimer);
+toastTimer = setTimeout(() => {
+$("#toast").textContent = "";
+},3500);
+}
+
+function dateText(v,full=false) {
+if (!v) return "기준 시각 미제공";
+const d = new Date(v);
+if (Number.isNaN(d.getTime())) return String(v);
+
+return new Intl.DateTimeFormat(
+"ko-KR",
+full
+? {
+timeZone:"Asia/Seoul",
+year:"numeric",
+month:"2-digit",
+day:"2-digit",
+hour:"2-digit",
+minute:"2-digit",
+hour12:false
+}
+: {
+timeZone:"Asia/Seoul",
+year:"numeric",
+month:"2-digit",
+day:"2-digit"
+}
+).format(d);
+}
+
+function positions(raw) {
+const map = {
+"포수":["C"],
+"1루수":["1B"],
+"2루수":["2B"],
+"3루수":["3B"],
+"유격수":["SS"],
+"좌익수":["LF"],
+"중견수":["CF"],
+"우익수":["RF"],
+"지명타자":["DH"],
+"외야수":["LF","CF","RF"],
+OF:["LF","CF","RF"],
+"내야수":["1B","2B","3B","SS"],
+IF:["1B","2B","3B","SS"]
+};
+
+const out = [];
+
+String(raw ?? "")
+.toUpperCase()
+.split(/[\s,\/;·|]+/)
+.forEach(t => {
+const values = map[t] || (POS.includes(t) ? [t] : []);
+values.forEach(p => {
+if (!out.includes(p)) out.push(p);
+});
+});
+
+return out;
+}
+
+function outsFrom(v,league) {
+const s = String(v ?? "").trim();
+if (!s) return null;
+
+if (league === "mlb") {
+const m = s.match(/^(\d+)(?:\.([012]))?$/);
+return m ? Number(m[1]) * 3 + Number(m[2] || 0) : null;
+}
+
+const x = num(s);
+
+return x !== null &&
+x >= 0 &&
+Math.abs(x * 3 - Math.round(x * 3)) < .02
+? Math.round(x * 3)
+: null;
+}
+
+function innings(outs) {
+if (!finite(outs)) return "—";
+return String(Math.floor(outs / 3)) +
+(["","⅓","⅔"][outs % 3] || "");
+}
+
+function parseRows(text,type) {
+const keys = SCHEMA[type].split(" ");
+const league = type.startsWith("kbo") ? "kbo" : "mlb";
+const seen = new Set();
+const rows = [];
+
+let bad = 0;
+let duplicate = 0;
+
+String(text ?? "")
+.replace(/^\uFEFF/,"")
+.split(/\r?\n/)
+.forEach(line => {
+if (!line.trim()) return;
+
+const a = line.split("|").map(x => x.trim());
+
+if (a.length !== keys.length) {
+bad++;
+return;
+}
+
+const r = {};
+
+keys.forEach((k,i) => {
+r[k] = ["name","team","pos","pid","IP"].includes(k)
+? a[i]
+: num(a[i]);
+});
+
+if (
+!r.name ||
+!safeId(r.team) ||
+league === "kbo" && !/^[A-Za-z0-9]+$/.test(r.pid)
+) {
+bad++;
+return;
+}
+
+if (type.endsWith("pit")) {
+r.outs = outsFrom(r.IP,league);
+r.IP = finite(r.outs) ? r.outs / 3 : null;
+
+if (r.IP === null) {
+bad++;
+return;
+}
+}
+
+const nonnegative = keys.filter(k =>
+!["name","team","pos","pid","age","IP","WAR","wRCplus","FIP"].includes(k)
+);
+
+if (
+nonnegative.some(k => r[k] !== null && r[k] < 0) ||
+r.age !== null && r.age < 0
+) {
+bad++;
+return;
+}
+
+if (
+league === "kbo" &&
+nonnegative.some(k => !finite(r[k]) || !Number.isInteger(r[k]))
+) {
+bad++;
+return;
+}
+
+if (
+type === "kbo_hit" &&
+(
+r.H > r.AB ||
+r["2B"] + r["3B"] + r.HR > r.H ||
+r.PA < r.AB + r.BB + r.HBP + r.SF
+) ||
+type.endsWith("pit") &&
+finite(r.GS) &&
+finite(r.G) &&
+r.GS > r.G
+) {
+bad++;
+return;
+}
+
+const id = league === "kbo"
+? r.pid
+: r.name + "|" + r.team;
+
+if (seen.has(id)) {
+duplicate++;
+return;
+}
+
+seen.add(id);
+rows.push(r);
+});
+
+if (bad || duplicate) {
+db.issues.push(
+`${type}.txt: 잘못된 행 ${bad}개, 중복 행 ${duplicate}개 제외`
+);
+}
+
+return rows;
+}
+
+function batStats(r) {
+const singles = r.H - r["2B"] - r["3B"] - r.HR;
+const den = r.AB + r.BB + r.HBP + r.SF;
+
+const weighted =
+.69 * r.BB +
+.72 * r.HBP +
+.89 * singles +
+1.27 * r["2B"] +
+1.62 * r["3B"] +
+2.10 * r.HR;
+
+return {
+AVG:divide(r.H,r.AB),
+OBP:divide(r.H + r.BB + r.HBP,den),
+SLG:divide(
+singles + 2 * r["2B"] + 3 * r["3B"] + 4 * r.HR,
+r.AB
+),
+wOBA:divide(weighted,den),
+weighted,
+den
+};
+}
+
+function computeKBO(hit,pit) {
+const all = hit.map(r => Object.assign(r,batStats(r)));
+const lgw = divide(sum(all,"weighted"),sum(all,"den"));
+
+all.forEach(r => {
+r.OPS = finite(r.OBP) && finite(r.SLG) ? r.OBP + r.SLG : null;
+
+r.wRAA = r.PA === 0
+? 0
+: finite(r.wOBA) && finite(lgw)
+? (r.wOBA - lgw) / 1.2 * r.PA
+: null;
+
+r.wRCplus = r.PA > 0 && finite(r.wRAA)
+? Math.round(100 * (r.wRAA / r.PA + .12) / .12)
+: null;
+
+r.WAR = finite(r.wRAA)
+? (
+r.wRAA +
+(ADJ[positions(r.pos)[0]] ?? 0) * r.PA / 600 +
+20 * r.PA / 600
+) / 10
+: null;
+});
+
+const ip = sum(pit,"IP");
+const era = divide(sum(pit,"ER") * 9,ip);
+
+const base = divide(
+13 * sum(pit,"HR") +
+3 * (sum(pit,"BB") + sum(pit,"HBP")) -
+2 * sum(pit,"SO"),
+ip
+);
+
+const C = finite(era) && finite(base) ? era - base : null;
+
+pit.forEach(r => {
+r.ERA = divide(r.ER * 9,r.IP);
+r.WHIP = divide(r.H + r.BB,r.IP);
+r.K9 = divide(r.SO * 9,r.IP);
+
+r.FIP = r.IP > 0 && finite(C)
+? (13 * r.HR + 3 * (r.BB + r.HBP) - 2 * r.SO) / r.IP + C
+: null;
+
+r.WAR = finite(r.FIP)
+? ((era + (isStarter(r) ? 1 : .6) - r.FIP) * r.IP / 9) / 9.5
+: r.IP === 0 ? 0 : null;
+});
+
+db.lg.kbo = {wOBA:lgw,ERA:era,C};
+}
+
+function isStarter(r) {
+return finite(r.G) && r.G > 0 &&
+finite(r.GS) && r.GS >= r.G / 2;
+}
+
+function desc(arr,get) {
+return arr.slice().sort((a,b) => {
+const x = get(a);
+const y = get(b);
+
+if (!finite(x)) return finite(y) ? 1 : 0;
+if (!finite(y)) return -1;
+
+return y - x ||
+String(a.id ?? a.name ?? "").localeCompare(
+String(b.id ?? b.name ?? ""),
+"ko"
+);
+});
+}
+
+function teamOf(l,ab) {
+return db.teams[l].find(t => t.ab === ab) ||
+{ab,ko:ab,color:"#465A4D"};
+}
+
+function logo(t,big=false) {
+const color = /^#[0-9a-f]{6}$/i.test(t.color)
+? t.color
+: "#465A4D";
+
+return `<span class="logo${big ? " big" : ""}" style="--team:${color}" aria-hidden="true">${esc(t.ab)}</span>`;
+}
+
+function teamLink(l,ab) {
+const t = teamOf(l,ab);
+return `<a class="text-link" href="#${l}-${esc(ab)}">${esc(t.ko)}</a>`;
+}
+
+function playerLink(p) {
+return `<a href="#player-${esc(p.id)}"><span class="player-name">${esc(p.name)}</span></a>`;
+}
+
+function tierBadge(p) {
+return `<span class="tier tier-${p.tier.key}">${esc(p.tier.label)}</span>`;
+}
+
+function posText(p) {
+const a = p.h ? positions(p.h.pos).map(x => PN[x]) : [];
+
+if (p.p) a.push(isStarter(p.p) ? "선발투수" : "구원투수");
+
+return a.length ? a.join(" · ") : p.h?.pos || "미분류";
+}
+
+function rankPlayers(l) {
+return desc(
+db.players.filter(p => p.league === l && finite(p.war)),
+p => p.war
+);
+}
+
+let DETAIL = null;
+function parseDetail(text) {
+const out = {};
+if (typeof text !== "string") return out;
+const lines = text.trim().split(/\r?\n/);
+const keys = lines.shift().split("|");
+lines.forEach(line => {
+const v = line.split("|");
+const o = {};
+keys.forEach((k,i) => { o[k] = i === 0 ? v[i] : Number(v[i]); });
+out[o.pid] = o;
+});
+return out;
+}
+function attachDetail(p,data) {
+if (!DETAIL) {
+DETAIL = {
+h:parseDetail(data["kbo_hit_detail.txt"]),
+p:parseDetail(data["kbo_pit_detail.txt"])
+};
+}
+const pid = p.id.slice(4);
+if (p.h && DETAIL.h[pid]) p.h.det = DETAIL.h[pid];
+if (p.p && DETAIL.p[pid]) p.p.det = DETAIL.p[pid];
+}
+const GL = {list:[],alias:new Map(),byKey:{}};
+function buildGlossary(list) {
+if (!Array.isArray(list)) return;
+GL.list = list;
+list.forEach(g => {
+GL.byKey[g.key] = g;
+[g.label,g.key,...(g.aliases || [])].forEach(a => {
+GL.alias.set(normTerm(a),g.key);
+});
+});
+}
+function normTerm(t) {
+return String(t).replace(/\s+/g,"").replace(/[·()]/g,"").toUpperCase();
+}
+function glossKey(label) {
+const n = normTerm(label);
+if (GL.alias.has(n)) return GL.alias.get(n);
+const base = n.replace(/^추정/,"").replace(/추정$/,"");
+return GL.alias.get(base) || null;
+}
+
+function build(data) {
+buildGlossary(data["glossary.json"]);
+db.meta =
+data["meta.json"] &&
+typeof data["meta.json"] === "object" &&
+!Array.isArray(data["meta.json"])
+? data["meta.json"]
+: {};
+
+db.news =
+data["news.json"] && typeof data["news.json"] === "object"
+? data["news.json"]
+: {};
+
+db.profiles =
+data["profiles.json"] && typeof data["profiles.json"] === "object"
+? data["profiles.json"]
+: {};
+
+const ids = new Set();
+
+db.columns = (
+Array.isArray(data["columns.json"]) ? data["columns.json"] : []
+).filter(c => {
+if (
+!c ||
+!safeId(c.id) ||
+ids.has(c.id) ||
+!LEVELS.includes(c.level)
+) {
+db.issues.push("columns.json: 잘못된 식별자·레벨 또는 중복 글 제외");
+return false;
+}
+
+ids.add(c.id);
+return true;
+});
+
+const raw = {};
+
+Object.keys(SCHEMA).forEach(k => {
+raw[k] = parseRows(data[k + ".txt"],k);
+});
+
+computeKBO(raw.kbo_hit,raw.kbo_pit);
+
+raw.mlb_pit.forEach(r => {
+r.K9 = divide(r.SO * 9,r.IP);
+});
+
+["kbo","mlb"].forEach(l => {
+const map = new Map();
+let index = 0;
+
+["hit","pit"].forEach(type => {
+raw[l + "_" + type].forEach(r => {
+const key = l === "kbo" ? r.pid : r.name + "|" + r.team;
+let p = map.get(key);
+
+if (!p) {
+p = {
+id:l + "-" + (l === "kbo" ? r.pid : index++),
+league:l,
+name:r.name,
+team:r.team,
+age:r.age,
+h:null,
+p:null
+};
+
+map.set(key,p);
+}
+
+p[type === "hit" ? "h" : "p"] = r;
+});
+});
+
+map.forEach(p => {
+if (l === "kbo") attachDetail(p,data);
+const values = [p.h?.WAR,p.p?.WAR].filter(finite);
+p.war = values.length
+? values.reduce((a,b) => a + b,0)
+: null;
+
+db.players.push(p);
+});
+
+const source = Array.isArray(db.meta[l + "Teams"])
+? db.meta[l + "Teams"]
+: [];
+
+const seen = new Set();
+
+source.forEach(t => {
+if (!t || !safeId(t.ab) || seen.has(t.ab)) {
+db.issues.push(`${leagueName(l)} 팀 정보의 중복·잘못된 식별자 제외`);
+return;
+}
+
+seen.add(t.ab);
+
+const clean = Object.assign({},t,{hasMeta:true});
+
+["rank","g","w","l","d","rd"].forEach(k => {
+clean[k] = num(t[k]);
+});
+
+clean.ko = String(t.ko || t.ab);
+db.teams[l].push(clean);
+});
+
+map.forEach(p => {
+if (!seen.has(p.team)) {
+seen.add(p.team);
+db.teams[l].push({
+ab:p.team,
+ko:p.team,
+color:"#465A4D",
+hasMeta:false
+});
+}
+});
+
+const ranked = rankPlayers(l);
+const elite = Math.ceil(ranked.length * .04);
+
+ranked.forEach((p,i) => {
+p.rank = i + 1;
+});
+
+db.players.filter(p => p.league === l).forEach(p => {
+const mates = ranked.filter(x => x.team === p.team);
+p.teamRank = mates.findIndex(x => x.id === p.id) + 1;
+
+const regular =
+(p.h?.PA ?? 0) >= 350 ||
+(p.p?.GS ?? 0) >= 15 ||
+p.p && !isStarter(p.p) && (p.p.G ?? 0) >= 45;
+
+p.tier = p.rank && p.rank <= elite
+? {
+key:"elite",
+label:l === "kbo" ? "국대 레벨" : "올스타 레벨",
+order:0
+}
+: p.teamRank > 0 && p.teamRank <= 2 && p.war >= 2
+? {key:"ace",label:"팀 에이스",order:1}
+: regular
+? {key:"regular",label:"주전",order:2}
+: {key:"squad",label:"스쿼드 멤버",order:3};
+});
+
+db.teams[l].forEach(t => {
+const ps = db.players.filter(
+p => p.league === l && p.team === t.ab
+);
+
+const hs = ps.filter(p => p.h).map(p => p.h);
+const qs = ps.filter(p => p.p).map(p => p.p);
+
+if (l === "kbo") {
+const total = {};
+
+["AB","H","2B","3B","HR","BB","HBP","SF"].forEach(k => {
+total[k] = sum(hs,k);
+});
+
+const s = batStats(total);
+
+t.OPS = finite(s.OBP) && finite(s.SLG)
+? s.OBP + s.SLG
+: null;
+
+t.ERA = divide(sum(qs,"ER") * 9,sum(qs,"IP"));
+} else {
+const vh = hs.filter(r => finite(r.OPS) && r.PA > 0);
+const vp = qs.filter(r => finite(r.ERA) && r.IP > 0);
+
+t.OPS = divide(
+vh.reduce((s,r) => s + r.OPS * r.PA,0),
+sum(vh,"PA")
+);
+
+t.ERA = divide(
+vp.reduce((s,r) => s + r.ERA * r.IP,0),
+sum(vp,"IP")
+);
+}
+
+t.players = ps;
+t.pct = divide(
+t.w,
+finite(t.w) && finite(t.l) ? t.w + t.l : null
+);
+});
+
+["OPS","ERA"].forEach(k => {
+const a = db.teams[l]
+.filter(t => finite(t[k]))
+.slice()
+.sort((a,b) => k === "ERA" ? a[k] - b[k] : b[k] - a[k]);
+
+a.forEach((t,i) => {
+t[k + "rank"] = i + 1;
+});
+});
+});
+}
+
+function tabs(action,options,current,large=false) {
+return `<div class="tabs${large ? " large" : ""}">${
+options.map(([v,label]) =>
+`<button type="button" data-action="${action}" data-value="${esc(v)}" aria-pressed="${v === current}">${esc(label)}</button>`
+).join("")
+}</div>`;
+}
+
+function head(title,subtitle="") {
+return `
+<div class="page-head">
+<div>
+<div class="eyebrow">나의 야구 분석실</div>
+<h1>${esc(title)}</h1>
+${subtitle ? `<p>${esc(subtitle)}</p>` : ""}
+</div>
+</div>`;
+}
+
+function warLabel(l) {
+return l === "kbo" ? "추정 WAR" : "WAR";
+}
+
+function rankList(
+players,
+get=p => p.war,
+format=v => fmt(v,1),
+extra=p => posText(p)
+) {
+return players.length
+? `<ol class="rank-list">${
+players.map((p,i) => `
+<li>
+<span class="rank-number">${i + 1}</span>
+${logo(teamOf(p.league,p.team))}
+<div class="rank-detail">
+${playerLink(p)}
+<small>${esc(teamOf(p.league,p.team).ko)} · ${esc(extra(p))}</small>
+</div>
+<span class="rank-value">${format(get(p))}</span>
+</li>
+`).join("")
+}</ol>`
+: empty("해당 조건의 선수 기록이 없습니다.");
+}
+
+function stat(label,value,sub="") {
+return `
+<div class="stat">
+<small>${esc(label)}</small>
+<strong>${esc(value)}</strong>
+${sub ? `<em>${esc(sub)}</em>` : ""}
+</div>`;
+}
+
+function getNews(l,period,limit=10) {
+const a = db.news[l + "_" + period];
+
+return Array.isArray(a)
+? a.filter(x => x && typeof x === "object")
+.slice()
+.sort((a,b) => (num(a.rank) ?? 999) - (num(b.rank) ?? 999))
+.slice(0,limit)
+: [];
+}
+
+function newsCards(items,preview=false) {
+if (!items.length) {
+return empty("등록된 뉴스가 없습니다. news.json을 확인하세요.");
+}
+
+return items.map((n,i) => `
+<article class="news-item">
+<div class="news-meta">
+<span class="accent">${esc(n.rank ?? i + 1)}위</span>
+<span>${esc(n.source || "출처 미제공")}</span>
+<time>${esc(dateText(n.date))}</time>
+</div>
+<h3>${
+safeURL(n.url)
+? external(n.url,n.title || "제목 없음")
+: esc(n.title || "제목 없음")
+}</h3>
+${n.summary ? `<p>${esc(n.summary)}</p>` : ""}
+${!preview ? external(n.url,"원문 읽기") : ""}
+</article>
+`).join("");
+}
+
+const METRICS = {
+hit:[
+["AVG","타율"],
+["HR","홈런"],
+["RBI","타점"],
+["SB","도루"],
+["OPS","OPS"]
+],
+pit:[
+["ERA","평균자책점"],
+["W","승"],
+["SV","세이브"],
+["HLD","홀드"],
+["SO","삼진"]
+]
+};
+
+function leaders(l,type,key) {
+const role = type === "hit" ? "h" : "p";
+
+let a = db.players.filter(
+p => p.league === l && p[role] && finite(p[role][key])
+);
+
+if (type === "hit" && ["AVG","OPS"].includes(key)) {
+a = a.filter(p => p.h.PA >= (l === "kbo" ? 446 : 502));
+}
+
+if (key === "ERA") {
+a = a.filter(p => p.p.IP >= (l === "kbo" ? 144 : 162));
+}
+
+a.sort((a,b) =>
+(
+key === "ERA"
+? a[role][key] - b[role][key]
+: b[role][key] - a[role][key]
+) || a.id.localeCompare(b.id)
+);
+
+return a;
+}
+
+function renderHome() {
+const l = state.homeLeague;
+const period = state.period;
+
+const brief = Array.isArray(db.meta.briefing?.[period])
+? db.meta.briefing[period]
+: [];
+
+const ranked = rankPlayers(l);
+const newsPeriod = period === "today" ? "today" : "week";
+const pos = state.position;
+
+const positionPlayers = ranked.filter(p =>
+pos === "SP"
+? p.p && isStarter(p.p)
+: pos === "RP"
+? p.p && !isStarter(p.p)
+: p.h && positions(p.h.pos).includes(pos)
+);
+
+let windowHTML = "";
+
+const w = period === "week"
+? db.meta.windows?.mlb7
+: period === "month" ? db.meta.windows?.mlb30 : null;
+
+if (l === "mlb" && period !== "today") {
+const arr = Array.isArray(w)
+? w.filter(x => Array.isArray(x) && x.length >= 3)
+: [];
+
+windowHTML = `
+<div class="section">
+<h3>최근 ${period === "week" ? "7" : "30"}일 관찰 선수</h3>
+${
+arr.length
+? `<ul class="brief-list">${
+arr.map(a => {
+const p = db.players.find(p =>
+p.league === "mlb" &&
+p.name === String(a[0]) &&
+p.team === String(a[1])
+);
+
+return `<li>${
+p ? playerLink(p) : esc(a[0])
+} <span class="muted">(${esc(a[1])})</span> · ${esc(a[2])}</li>`;
+}).join("")
+}</ul>`
+: note("이 기간의 관찰 데이터가 제공되지 않았습니다.")
+}
+</div>`;
+}
+
+const metric = state.metric;
+const role = state.leaderType === "hit" ? "h" : "p";
+
+const qual = state.leaderType === "hit"
+? ["AVG","OPS"].includes(metric)
+? `규정 타석 ${l === "kbo" ? 446 : 502} 이상`
+: "출장 기준 제한 없음"
+: metric === "ERA"
+? `규정 이닝 ${l === "kbo" ? 144 : 162} 이상`
+: "출장 기준 제한 없음";
+
+return `
+<section class="hero">
+<div>
+<div class="eyebrow">${esc(
+db.meta.season ? db.meta.season + " 시즌" : "시즌 정보 미제공"
+)} · 더그아웃 브리프</div>
+<h1>경기를 놓쳐도,<br>흐름은 놓치지 않도록.</h1>
+<p>팀의 현재, 선수의 가치, 리그의 이야기를 한곳에서 읽습니다.</p>
+</div>
+<aside>
+<div class="hero-number num">${fmt(db.players.length)}</div>
+<small>분석 대상 선수</small>
+</aside>
+</section>
+
+<div class="section-head">
+${tabs(
+"period",
+[["today","오늘"],["week","일주일"],["month","한 달"]],
+period,
+true
+)}
+${tabs(
+"home-league",
+[["kbo","KBO"],["mlb","MLB"]],
+l,
+true
+)}
+</div>
+
+<section class="card">
+<div class="card-title">
+<h2>${{today:"오늘",week:"이번 주",month:"이번 달"}[period]}의 브리핑</h2>
+<span class="pill">파일 제공 요약</span>
+</div>
+${
+brief.length
+? `<ul class="brief-list">${
+brief.map(s => `<li>${esc(s)}</li>`).join("")
+}</ul>`
+: empty("이 기간의 브리핑이 없습니다. meta.json의 briefing을 확인하세요.")
+}
+${windowHTML}
+</section>
+
+<p class="note">
+기간 선택은 브리핑·관찰 목록에만 적용됩니다.
+아래 기록은 ${esc(db.meta.season || "제공된")} 시즌 누적 기준입니다.
+</p>
+
+<div class="grid main-grid section">
+<section class="card">
+<div class="card-title">
+<h2>${leagueName(l)} 현재 최고 선수 TOP10</h2>
+<span class="pill">투타 통합 · ${warLabel(l)}</span>
+</div>
+${rankList(ranked.slice(0,10))}
+<p class="note">
+${
+l === "kbo"
+? "KBO WAR는 제공된 기록으로 계산한 추정치입니다."
+: "제공된 WAR를 사용합니다."
+}
+투타 겸업은 두 WAR를 합산합니다.
+</p>
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>${leagueName(l)} ${newsPeriod === "today" ? "오늘" : "주간"} 뉴스</h2>
+<a class="text-link small" href="#news">전체 뉴스</a>
+</div>
+${newsCards(getNews(l,newsPeriod).slice(0,3),true)}
+</section>
+</div>
+
+<div class="grid two section">
+<section class="card">
+<div class="card-title">
+<h2>포지션별 TOP5</h2>
+<span class="pill">${warLabel(l)}</span>
+</div>
+${tabs("position",POS.map(p => [p,PN[p]]),pos)}
+${rankList(positionPlayers.slice(0,5))}
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>리그 리더보드</h2>
+${tabs(
+"leader-type",
+[["hit","타격"],["pit","투구"]],
+state.leaderType
+)}
+</div>
+${tabs("metric",METRICS[state.leaderType],metric)}
+${note(qual)}
+${rankList(
+leaders(l,state.leaderType,metric).slice(0,5),
+p => p[role][metric],
+v => ["AVG","OPS"].includes(metric)
+? rate(v)
+: metric === "ERA" ? fmt(v,2) : fmt(v)
+)}
+</section>
+</div>`;
+}
+
+function record(t,l) {
+return finite(t.w) && finite(t.l)
+? `${fmt(t.w)}승 ${fmt(t.l)}패${
+l === "kbo" ? ` ${fmt(t.d ?? 0)}무` : ""
+}`
+: "팀 성적 미제공";
+}
+
+function standingTable(teams,l) {
+if (!teams.length) {
+return empty("순위 데이터가 없습니다. meta.json의 팀 성적을 확인하세요.");
+}
+
+const sorted = teams.slice().sort((a,b) =>
+l === "kbo" && finite(a.rank) && finite(b.rank)
+? a.rank - b.rank
+: (b.pct ?? -1) - (a.pct ?? -1) || (b.w ?? 0) - (a.w ?? 0)
+);
+
+const top = sorted[0];
+
+return `
+<div class="table-wrap" tabindex="0" aria-label="${leagueName(l)} 팀 순위표">
+<table>
+<thead>
+<tr>
+<th scope="col">순위</th>
+<th scope="col" class="left">팀</th>
+<th scope="col">경기</th>
+<th scope="col">승</th>
+<th scope="col">패</th>
+${
+l === "kbo"
+? '<th scope="col">무</th>'
+: '<th scope="col">득실차</th>'
+}
+<th scope="col">승률</th>
+<th scope="col">게임차</th>
+</tr>
+</thead>
+<tbody>
+${sorted.map((t,i) => {
+const gb =
+finite(top.w) && finite(top.l) &&
+finite(t.w) && finite(t.l)
+? (top.w - t.w + t.l - top.l) / 2
+: null;
+
+const games = l === "kbo" && finite(t.g)
+? t.g
+: finite(t.w) && finite(t.l)
+? t.w + t.l + (t.d ?? 0)
+: null;
+
+return `
+<tr>
+<td class="num">${fmt(l === "kbo" ? t.rank ?? i + 1 : i + 1)}</td>
+<td class="left">${teamLink(l,t.ab)}</td>
+<td class="num">${fmt(games)}</td>
+<td class="num">${fmt(t.w)}</td>
+<td class="num">${fmt(t.l)}</td>
+<td class="num">${fmt(l === "kbo" ? t.d : t.rd)}</td>
+<td class="num">${rate(t.pct)}</td>
+<td class="num">${i === 0 ? "—" : fmt(gb,1)}</td>
+</tr>`;
+}).join("")}
+</tbody>
+</table>
+</div>`;
+}
+
+function renderLeague(l) {
+const ts = db.teams[l];
+const official = ts.filter(t => t.hasMeta);
+let standings = "";
+
+if (l === "kbo") {
+standings = `
+<section class="card">
+<div class="card-title">
+<h2>리그 순위</h2>
+<span class="pill">제공된 팀 성적</span>
+</div>
+${standingTable(official,l)}
+</section>`;
+} else {
+const groups = new Map();
+
+official.forEach(t => {
+const lg = t.lg === "AL"
+? "아메리칸리그"
+: t.lg === "NL" ? "내셔널리그" : t.lg || "리그 미분류";
+
+const div =
+({East:"동부",Central:"중부",West:"서부"}[t.div] ||
+t.div ||
+"지구 미분류");
+
+const key = lg + " · " + div;
+
+if (!groups.has(key)) groups.set(key,[]);
+groups.get(key).push(t);
+});
+
+standings = groups.size
+? `<div class="grid two">${
+Array.from(groups).map(([name,a]) => `
+<section class="card">
+<div class="card-title"><h2>${esc(name)}</h2></div>
+${standingTable(a,l)}
+</section>
+`).join("")
+}</div>`
+: empty("MLB 리그·지구별 순위 데이터가 없습니다.");
+}
+
+return `
+${head(
+leagueName(l) + " 리그",
+`${db.meta.season || "제공된"} 시즌 · 순위와 팀 전력을 한눈에`
+)}
+${standings}
+
+<section class="section">
+<div class="section-head">
+<h2>구단 살펴보기</h2>
+<span class="small muted">${ts.length}개 팀</span>
+</div>
+<div class="grid cards">
+${ts.map(t => {
+const best = desc(t.players,p => p.war)[0];
+
+return `
+<article class="card">
+<a href="#${l}-${esc(t.ab)}">
+<div class="team-label">
+${logo(t)}
+<strong>${esc(t.ko)}</strong>
+</div>
+</a>
+<p style="margin-top:16px">${esc(record(t,l))}</p>
+<p class="note">타선 OPS ${rate(t.OPS)} · 투수 ERA ${fmt(t.ERA,2)}</p>
+<p class="note">팀 최고 WAR: ${
+best
+? playerLink(best) + " " + fmt(best.war,1)
+: "선수 기록 없음"
+}</p>
+</article>`;
+}).join("")}
+</div>
+${
+!ts.length
+? empty("팀 파일 또는 선수 기록을 넣으면 팀 카드가 표시됩니다.")
+: ""
+}
+</section>`;
+}
+
+function recommendLineup(players,l) {
+const used = new Set();
+const picked = [];
+
+POS.slice(0,8).forEach(pos => {
+const p = desc(
+players.filter(p =>
+p.h &&
+positions(p.h.pos).includes(pos) &&
+!used.has(p.id)
+),
+p => p.h.PA
+)[0];
+
+if (p) {
+used.add(p.id);
+picked.push({p,pos});
+}
+});
+
+const dh = desc(
+players.filter(p => p.h && !used.has(p.id)),
+p => l === "kbo" ? p.h.wOBA : p.h.OPS
+)[0];
+
+if (dh) picked.push({p:dh,pos:"DH"});
+
+let pool = picked.slice();
+const order = Array(9).fill(null);
+
+[0,1,3,2,4,5,6,7,8].forEach(slot => {
+if (!pool.length) return;
+
+const field = l === "mlb"
+? "OPS"
+: slot === 0 ? "OBP" : "wOBA";
+
+pool.sort((a,b) =>
+(b.p.h[field] ?? -Infinity) - (a.p.h[field] ?? -Infinity) ||
+(b.p.h.PA ?? 0) - (a.p.h.PA ?? 0)
+);
+
+order[slot] = pool.shift();
+});
+
+return order;
+}
+
+function lineupTable(players,l) {
+const order = recommendLineup(players,l);
+
+return `
+<div class="table-wrap" tabindex="0" aria-label="추천 타순">
+<table>
+<thead>
+<tr>
+<th>타순</th>
+<th class="left">포지션</th>
+<th class="left">선수</th>
+<th>타석</th>
+<th>출루율</th>
+<th>wOBA</th>
+<th>OPS</th>
+</tr>
+</thead>
+<tbody>
+${order.map((r,i) => r
+? `
+<tr>
+<td class="num">${i + 1}</td>
+<td class="left">${PN[r.pos]}</td>
+<td class="player-cell">${playerLink(r.p)}</td>
+<td class="num">${fmt(r.p.h.PA)}</td>
+<td class="num">${rate(r.p.h.OBP)}</td>
+<td class="num">${rate(r.p.h.wOBA)}</td>
+<td class="num">${rate(r.p.h.OPS)}</td>
+</tr>`
+: `
+<tr>
+<td class="num">${i + 1}</td>
+<td colspan="6" class="left muted">배치 가능한 선수가 부족합니다.</td>
+</tr>`
+).join("")}
+</tbody>
+</table>
+</div>`;
+}
+
+function pitchingTable(players,label) {
+return players.length
+? `
+<div class="table-wrap" tabindex="0" aria-label="${esc(label)}">
+<table>
+<thead>
+<tr>
+<th>순서</th>
+<th class="left">선수</th>
+<th>선발</th>
+<th>세이브</th>
+<th>홀드</th>
+<th>이닝</th>
+<th>ERA</th>
+</tr>
+</thead>
+<tbody>
+${players.map((p,i) => `
+<tr>
+<td class="num">${i + 1}</td>
+<td class="player-cell">${playerLink(p)}</td>
+<td class="num">${fmt(p.p.GS)}</td>
+<td class="num">${fmt(p.p.SV)}</td>
+<td class="num">${fmt(p.p.HLD)}</td>
+<td class="num">${innings(p.p.outs)}</td>
+<td class="num">${fmt(p.p.ERA,2)}</td>
+</tr>
+`).join("")}
+</tbody>
+</table>
+</div>`
+: empty("해당 투수 기록이 없습니다.");
+}
+
+function renderTeam(l,ab) {
+const t = db.teams[l].find(t => t.ab === ab);
+if (!t) return notFound("팀을 찾을 수 없습니다.");
+
+const ps = t.players;
+
+const sp = desc(
+ps.filter(p => p.p && p.p.GS > 0),
+p => p.p.GS
+).slice(0,5);
+
+const rp = ps.filter(p => p.p && !isStarter(p.p));
+const closer = desc(rp,p => p.p.SV).find(p => p.p.SV > 0);
+
+const setup = desc(
+rp.filter(p => p !== closer),
+p => p.p.HLD
+).filter(p => p.p.HLD > 0).slice(0,3);
+
+return `
+<p class="small" style="margin-bottom:18px">
+<a class="text-link" href="#${l}">${leagueName(l)} 리그 전체</a>
+</p>
+
+<section class="hero">
+<div>
+<div class="eyebrow">${leagueName(l)} 팀 리포트</div>
+<div class="team-label">
+${logo(t,true)}
+<h1>${esc(t.ko)}</h1>
+</div>
+<p>${esc(record(t,l))} · 승률 ${rate(t.pct)}</p>
+</div>
+<aside>
+<div class="hero-number num">${ps.length}</div>
+<small>등록 선수</small>
+</aside>
+</section>
+
+<div class="stat-grid">
+${stat(
+"타선 OPS",
+rate(t.OPS),
+finite(t.OPSrank)
+? `리그 ${t.OPSrank}위${l === "mlb" ? " · 타석 가중 근사값" : ""}`
+: "산출 불가"
+)}
+${stat(
+"투수 평균자책점",
+fmt(t.ERA,2),
+finite(t.ERArank)
+? `리그 ${t.ERArank}위${l === "mlb" ? " · 이닝 가중 평균" : ""}`
+: "산출 불가"
+)}
+${stat(
+"팀 최고 " + warLabel(l),
+fmt(desc(ps,p => p.war)[0]?.war,1)
+)}
+${stat(
+"만 24세 이하",
+fmt(ps.filter(p => finite(p.age) && p.age <= 24).length),
+"제공된 나이 기준"
+)}
+</div>
+
+<section class="card section">
+<div class="card-title">
+<h2>현시점 추천 주전 라인업</h2>
+<span class="pill">시즌 기록 기반 · 실제 선발 명단 아님</span>
+</div>
+${lineupTable(ps,l)}
+${note(
+"수비 포지션별 남은 선수 중 PA 최다 선수를 우선 배치하고, DH는 남은 선수 중 " +
+(l === "kbo" ? "wOBA" : "OPS") +
+" 최고 선수를 선택합니다. 같은 선수를 중복 배치하지 않습니다."
+)}
+${note(
+l === "kbo"
+? "추천 타순: 1번 OBP 우선, 이후 2·4·3·5~9번 순으로 남은 선수의 wOBA를 고려합니다. 복수·광역 포지션은 배치 가능한 수비 위치로 해석합니다."
+: "MLB 파일에 OBP·wOBA가 없어 해당 칸은 비워두고 OPS를 대체 기준으로 타순을 추천합니다. 부상·최근 출장·좌우 매치업은 반영하지 않습니다."
+)}
+</section>
+
+<div class="grid two section">
+<section class="card">
+<div class="card-title">
+<h2>1~5선발</h2>
+<span class="pill">선발 등판 수 순</span>
+</div>
+${pitchingTable(sp,"선발 로테이션")}
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>마무리와 필승조</h2>
+<span class="pill">구원투수 대상</span>
+</div>
+<h3>마무리 · 세이브 최다</h3>
+${pitchingTable(closer ? [closer] : [],"마무리")}
+<h3 style="margin:20px 0 10px">필승조 · 홀드 상위 3명</h3>
+${pitchingTable(setup,"필승조")}
+</section>
+</div>
+
+<div class="grid two section">
+<section class="card">
+<div class="card-title">
+<h2>기대주 TOP3</h2>
+<span class="pill">만 24세 이하 · ${warLabel(l)}</span>
+</div>
+${rankList(
+desc(
+ps.filter(p => finite(p.age) && p.age <= 24 && finite(p.war)),
+p => p.war
+).slice(0,3),
+p => p.war,
+v => fmt(v,1),
+p => `${fmt(p.age)}세 · ${posText(p)}`
+)}
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>현시점 최고 선수 TOP5</h2>
+<span class="pill">${warLabel(l)}</span>
+</div>
+${rankList(
+desc(ps.filter(p => finite(p.war)),p => p.war).slice(0,5)
+)}
+</section>
+</div>
+
+<section class="section">
+<div class="section-head">
+<h2>전체 선수와 티어</h2>
+<span class="muted small">${ps.length}명 · WAR 내림차순</span>
+</div>
+${playerTable(desc(ps,p => p.war),false)}
+</section>`;
+}
+
+function profileData(p) {
+const key = p.league === "kbo" ? p.id : "mlb-" + p.name;
+
+const v = Object.prototype.hasOwnProperty.call(db.profiles,key)
+? db.profiles[key]
+: null;
+
+return v && typeof v === "object" ? v : null;
+}
+
+function percentile(p,role,key,lower=false) {
+const value = key === "war" ? p.war : p[role]?.[key];
+
+const peers = db.players.filter(x =>
+x.league === p.league &&
+x[role] &&
+finite(key === "war" ? x.war : x[role][key])
+);
+
+if (!finite(value) || !peers.length) return null;
+
+let worse = 0;
+let same = 0;
+
+peers.forEach(x => {
+const v = key === "war" ? x.war : x[role][key];
+
+if (v === value) same++;
+else if (lower ? v > value : v < value) worse++;
+});
+
+return {
+pct:(worse + .5 * same) / peers.length * 100,
+n:peers.length,
+value
+};
+}
+
+function oneLine(p,role) {
+const h = p.h;
+const q = p.p;
+
+if (role === "h") {
+const all = leaders(p.league,"hit","HR");
+const rank = all.findIndex(x => x.id === p.id) + 1;
+const ops = leaders(p.league,"hit","OPS");
+const r = ops.findIndex(x => x.id === p.id) + 1;
+
+return `${
+rank ? `리그 홈런 ${rank}위` : `시즌 홈런 ${fmt(h.HR)}개`
+}, ${
+r
+? `규정 타석 타자 중 OPS 상위 ${Math.ceil(r / ops.length * 100)}%`
+: `OPS ${rate(h.OPS)} · 규정 타석 미달 또는 기록 미제공`
+}.`;
+}
+
+const all = leaders(p.league,"pit","SO");
+const rank = all.findIndex(x => x.id === p.id) + 1;
+const era = leaders(p.league,"pit","ERA");
+const r = era.findIndex(x => x.id === p.id) + 1;
+
+return `${
+rank ? `리그 삼진 ${rank}위` : `시즌 삼진 ${fmt(q.SO)}개`
+}, ${
+r
+? `규정 이닝 투수 중 ERA 상위 ${Math.ceil(r / era.length * 100)}%`
+: `ERA ${fmt(q.ERA,2)} · 규정 이닝 미달 또는 기록 미제공`
+}.`;
+}
+
+function detailCards(p,role) {
+const r = p[role];
+const d = r.det || {};
+const kbo = p.league === "kbo";
+let items = [];
+if (role === "h") {
+if (kbo) {
+const XBH = (r["2B"] || 0) + (r["3B"] || 0) + (r.HR || 0);
+items = [
+["볼넷",fmt(r.BB)],["삼진",fmt(r.SO)],
+["BB/K",fmt(divide(r.BB,r.SO),2)],
+["ISOP",rate(finite(r.SLG) && finite(r.AVG) ? r.SLG - r.AVG : null)],
+["GPA",rate(finite(r.OBP) && finite(r.SLG) ? (1.8 * r.OBP + r.SLG) / 4 : null)],
+["2루타",fmt(r["2B"])],["3루타",fmt(r["3B"])],["장타",fmt(XBH)],
+["득점",fmt(r.R)],["사구",fmt(r.HBP)],["희생플라이",fmt(r.SF)],["병살타",fmt(r.GDP)]
+];
+if (r.det) {
+items.push(
+["GO/AO",fmt(divide(d.GO,d.AO),2)],
+["P/PA",fmt(d["P/PA"],2)],
+["XR",fmt(d.XR,1)],
+["득점권",rate(d.RISP)],
+["멀티히트",fmt(d.MH)],
+["결승타",fmt(d["GW RBI"])],
+["고의4구",fmt(d.IBB)],
+["도루실패",fmt(d.CS)],
+["SB%",d.SBA ? fmt(100 * (d.SBA - d.CS) / d.SBA,0) + "%" : "—"],
+["대타",rate(d["PH-BA"])]
+);
+}
+}
+} else {
+const ip = r.IP;
+items = [
+["K/9",fmt(divide((r.SO || 0) * 9,ip),2)],
+["BB/9",kbo ? fmt(divide((r.BB || 0) * 9,ip),2) : "—"],
+["K/BB",kbo ? fmt(divide(r.SO,r.BB),2) : "—"],
+["HR/9",kbo ? fmt(divide((r.HR || 0) * 9,ip),2) : "—"]
+];
+if (kbo) items.push(["QS",fmt(r.QS)],["피안타",fmt(r.H)],["사구",fmt(r.HBP)]);
+if (r.det) {
+items.push(
+["피안타율",rate(d.AVG)],["피출루율",rate(d.OBP)],["피장타율",rate(d.SLG)],
+["피OPS",rate(d.OBP + d.SLG)],
+["BABIP",rate(d.BABIP)],
+["GO/AO",fmt(divide(d.GO,d.AO),2)],
+["TBF",fmt(d.TBF)],["투구수",fmt(d.NP)],
+["P/IP",fmt(divide(d.NP,ip),1)],
+["P/G",fmt(divide(d.NP,r.G),1)],
+["완투",fmt(d.CG)],["완봉",fmt(d.SHO)],
+["블론",fmt(d.BSV)],["세이브기회",fmt(d.SVO)],["경기종료",fmt(d.GF)],
+["폭투",fmt(d.WP)],["보크",fmt(d.BK)],["고의4구",fmt(d.IBB)],
+["선발승",fmt(d.Wgs)],["구원승",fmt(d.Wgr)]
+);
+}
+}
+if (!items.length) return "";
+return `
+<div class="card-title" style="margin-top:22px">
+<h3>세부 기록</h3>
+<span class="pill">${kbo ? "KBO 기록실 세부기록 + 계산 지표" : "계산 지표"}</span>
+</div>
+<div class="stat-grid">${items.map(([a,b]) => stat(a,b)).join("")}</div>
+${note("스탯 이름을 누르면 초등학생도 이해할 수 있는 설명과 분석 활용법이 나옵니다.")}`;
+}
+
+function seasonCards(p,role) {
+const r = p[role];
+let items;
+
+if (role === "h") {
+items = [
+["타석",fmt(r.PA)],
+["타율",rate(r.AVG)],
+["OPS",rate(r.OPS)],
+["홈런",fmt(r.HR)],
+["타점",fmt(r.RBI)],
+["도루",fmt(r.SB)],
+[p.league === "kbo" ? "추정 wRC+" : "wRC+",fmt(r.wRCplus)],
+[warLabel(p.league),fmt(r.WAR,1)]
+];
+
+if (p.league === "kbo") {
+items.splice(
+2,
+0,
+["출루율",rate(r.OBP)],
+["장타율",rate(r.SLG)],
+["추정 wOBA",rate(r.wOBA)],
+["추정 wRAA",fmt(r.wRAA,1)]
+);
+}
+} else {
+items = [
+["등판",fmt(r.G)],
+["선발",fmt(r.GS)],
+["이닝",innings(r.outs)],
+["승 / 패",`${fmt(r.W)} / ${fmt(r.L)}`],
+["세이브",fmt(r.SV)],
+["홀드",fmt(r.HLD)],
+["평균자책점",fmt(r.ERA,2)],
+["WHIP",fmt(r.WHIP,2)],
+["삼진",fmt(r.SO)],
+[p.league === "kbo" ? "추정 FIP" : "FIP",fmt(r.FIP,2)],
+["9이닝당 삼진",fmt(r.K9,2)],
+[warLabel(p.league),fmt(r.WAR,1)]
+];
+}
+
+return `<div class="stat-grid">${
+items.map(([label,value]) => stat(label,value)).join("")
+}</div>${detailCards(p,role)}`;
+}
+
+function renderPlayer(id) {
+const p = db.players.find(x => x.id === id);
+if (!p) return notFound("선수 기록을 찾을 수 없습니다.");
+
+const profile = profileData(p);
+
+const role = p.h && p.p
+? state.profileRole === "pit" ? "p" : "h"
+: p.h ? "h" : "p";
+
+const metrics = role === "h"
+? [
+["AVG","타율"],
+["OPS","OPS"],
+["HR","홈런"],
+["wRCplus",p.league === "kbo" ? "추정 wRC+" : "wRC+"],
+["war",warLabel(p.league)]
+]
+: [
+["ERA","평균자책점",true],
+["FIP","FIP",true],
+["WHIP","WHIP",true],
+["K9","9이닝당 삼진"],
+["war",warLabel(p.league)]
+];
+
+const bio =
+profile?.bio &&
+typeof profile.bio === "object" &&
+!Array.isArray(profile.bio)
+? Object.entries(profile.bio)
+: [];
+
+const career = profile?.career;
+const cols = Array.isArray(career?.cols) ? career.cols : [];
+
+const rows = Array.isArray(career?.rows)
+? career.rows.filter(Array.isArray)
+: [];
+
+return `
+<p class="small" style="margin-bottom:18px">
+${teamLink(p.league,p.team)}
+</p>
+
+<section class="hero">
+<div>
+<div class="eyebrow">${leagueName(p.league)} 선수 리포트</div>
+<div class="row">
+${logo(teamOf(p.league,p.team),true)}
+<h1>${esc(p.name)}</h1>
+</div>
+<p>
+${esc(teamOf(p.league,p.team).ko)} ·
+${esc(posText(p))} ·
+${finite(p.age) ? fmt(p.age) + "세" : "나이 미제공"}
+</p>
+<div style="margin-top:14px">${tierBadge(p)}</div>
+</div>
+<aside>
+<div class="hero-number num">${fmt(p.war,1)}</div>
+<small>${warLabel(p.league)}${p.h && p.p ? " · 투타 합산" : ""}</small>
+</aside>
+</section>
+
+${
+profile
+? `
+<section class="card">
+<div class="card-title"><h2>선수 프로필</h2></div>
+${profile.intro ? `<p>${esc(profile.intro)}</p>` : ""}
+${
+bio.length
+? `<dl class="profile-grid">${
+bio.map(([key,val]) => `
+<div>
+<dt>${esc(key)}</dt>
+<dd>${esc(val)}</dd>
+</div>
+`).join("")
+}</dl>`
+: note("기본 인적 사항은 제공되지 않았습니다.")
+}
+</section>`
+: ""
+}
+
+<section class="section">
+<div class="section-head">
+<h2>시즌 기록</h2>
+${
+p.h && p.p
+? tabs(
+"profile-role",
+[["hit","타격"],["pit","투구"]],
+role === "h" ? "hit" : "pit"
+)
+: `<span class="pill">${role === "h" ? "타격" : "투구"} 기록</span>`
+}
+</div>
+${seasonCards(p,role)}
+</section>
+
+<div class="grid two section">
+<section class="card">
+<div class="card-title">
+<h2>리그 내 백분위</h2>
+<span class="pill">높을수록 우수</span>
+</div>
+${metrics.map(([key,label,lower]) => {
+const r = percentile(p,role,key,lower);
+
+return `
+<div class="bar-row">
+<div class="row spread">
+<span>${esc(label)}</span>
+<span class="num">${r ? fmt(r.pct) + "백분위" : "비교 불가"}</span>
+</div>
+<div
+class="track"
+role="img"
+aria-label="${esc(label)} ${r ? fmt(r.pct) + "백분위" : "비교 불가"}"
+>
+<div class="fill" style="width:${r ? r.pct.toFixed(2) : 0}%"></div>
+</div>
+${
+r
+? `<small class="muted">유효 기록 ${r.n}명 비교${lower ? " · 낮은 수치가 우수" : ""}</small>`
+: ""
+}
+</div>`;
+}).join("")}
+${note(
+"동일 리그·타격/투구 기록 보유 선수 기준, 규정 출장 제한 없음. 동률은 중간 백분위로 계산합니다. WAR는 투타 합산값입니다."
+)}
+</section>
+
+<section class="card">
+<div class="card-title">
+<h2>아는 척하기 한 줄</h2>
+<span class="pill">기록에서 자동 생성</span>
+</div>
+<p class="quote">${esc(oneLine(p,role))}</p>
+${note(
+"제공된 시즌 기록의 순위입니다. 부상, 수비 기여, 최근 컨디션은 별도로 판단해야 합니다."
+)}
+${
+p.league === "kbo"
+? `
+<div class="section">
+<h3>추정 지표 안내</h3>
+${note(
+"KBO WAR와 wRC+는 지정된 계수로 계산한 추정 지표입니다. 공식 WAR나 실제 대표팀 선발을 의미하지 않습니다."
+)}
+</div>`
+: ""
+}
+</section>
+</div>
+
+${
+cols.length && rows.length
+? `
+<section class="card section">
+<div class="card-title">
+<h2>통산 연도별 기록</h2>
+<span class="pill">프로필 파일 제공 자료</span>
+</div>
+<div class="table-wrap" tabindex="0" aria-label="연도별 통산 기록">
+<table>
+<thead>
+<tr>${cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr>
+</thead>
+<tbody>
+${rows.map(row => `
+<tr>${
+cols.map((c,i) => `<td>${esc(row[i] ?? "—")}</td>`).join("")
+}</tr>
+`).join("")}
+</tbody>
+</table>
+</div>
+</section>`
+: ""
+}`;
+}
+
+const TABLE_COLS = [
+["name","선수"],
+["team","팀"],
+["pos","포지션"],
+["tier","티어"],
+["age","나이"],
+["war","WAR·추정"],
+["PA","타석"],
+["AVG","타율"],
+["OBP","출루율"],
+["SLG","장타율"],
+["OPS","OPS"],
+["HR","홈런"],
+["RBI","타점"],
+["SB","도루"],
+["wRCplus","wRC+·추정"],
+["G","투수 등판"],
+["GS","선발"],
+["IP","이닝"],
+["W","승"],
+["L","패"],
+["SV","세이브"],
+["HLD","홀드"],
+["ERA","ERA"],
+["WHIP","WHIP"],
+["SO","투구 삼진"],
+["FIP","FIP"],
+["K9","K/9"]
+];
+
+function cellValue(p,key) {
+if (key === "name") return p.name;
+if (key === "team") return teamOf(p.league,p.team).ko;
+if (key === "pos") return posText(p);
+if (key === "tier") return p.tier.order;
+if (key === "age") return p.age;
+if (key === "war") return p.war;
+
+return [
+"PA","AVG","OBP","SLG","OPS","HR","RBI","SB","wRCplus"
+].includes(key)
+? p.h?.[key] ?? null
+: p.p?.[key] ?? null;
+}
+
+function cellHTML(p,key) {
+if (key === "name") return playerLink(p);
+if (key === "team") return teamLink(p.league,p.team);
+if (key === "pos") return esc(posText(p));
+if (key === "tier") return tierBadge(p);
+if (key === "IP") return innings(p.p?.outs);
+
+const v = cellValue(p,key);
+
+if (["AVG","OBP","SLG","OPS"].includes(key)) return rate(v);
+if (["ERA","WHIP","FIP","K9"].includes(key)) return fmt(v,2);
+if (key === "war") return fmt(v,1);
+
+return fmt(v);
+}
+
+function playerTable(players,sortable) {
+if (!players.length) return empty("조건에 맞는 선수가 없습니다.");
+
+return `
+<div class="table-wrap" tabindex="0" aria-label="선수 기록표, 가로로 스크롤할 수 있습니다">
+<table>
+<thead>
+<tr>
+${TABLE_COLS.map(([key,label]) => `
+<th scope="col"${
+sortable
+? ` aria-sort="${
+state.search.sort === key
+? state.search.dir === 1 ? "ascending" : "descending"
+: "none"
+}"`
+: ""
+}>
+${
+sortable
+? `
+<button type="button" data-action="sort" data-value="${key}">
+${label}
+${
+state.search.sort === key
+? `<span class="small">${state.search.dir === 1 ? "오름" : "내림"}</span>`
+: ""
+}
+</button>`
+: label
+}
+</th>
+`).join("")}
+</tr>
+</thead>
+<tbody>
+${players.map(p => `
+<tr>
+${TABLE_COLS.map(([key]) => `
+<td class="${
+key === "name"
+? "player-cell"
+: ["team","pos","tier"].includes(key) ? "left" : "num"
+}">${cellHTML(p,key)}</td>
+`).join("")}
+</tr>
+`).join("")}
+</tbody>
+</table>
+</div>`;
+}
+
+function options(items,current) {
+return items.map(([v,label]) =>
+`<option value="${esc(v)}"${v === current ? " selected" : ""}>${esc(label)}</option>`
+).join("");
+}
+
+function teamOptions() {
+const s = state.search;
+const items = [["all","모든 팀"]];
+
+["kbo","mlb"]
+.filter(l => s.league === "all" || s.league === l)
+.forEach(l => {
+db.teams[l].forEach(t => {
+items.push([l + "-" + t.ab,leagueName(l) + " · " + t.ko]);
+});
+});
+
+return options(items,s.team);
+}
+
+function renderSearch() {
+const s = state.search;
+
+return `
+${head(
+"선수 검색",
+"이름과 조건으로 찾고, 열 제목을 눌러 기록을 비교하세요."
+)}
+
+<section class="card">
+<div class="filters">
+<label>
+<span>선수 이름</span>
+<input
+id="query"
+type="search"
+autocomplete="off"
+placeholder="선수 이름을 입력하세요"
+value="${esc(s.q)}"
+>
+</label>
+<label>
+<span>리그</span>
+<select id="filter-league">
+${options(
+[["all","모든 리그"],["kbo","KBO"],["mlb","MLB"]],
+s.league
+)}
+</select>
+</label>
+<label>
+<span>팀</span>
+<select id="filter-team">${teamOptions()}</select>
+</label>
+<label>
+<span>포지션</span>
+<select id="filter-pos">
+${options(
+[["all","모든 포지션"]].concat(POS.map(x => [x,PN[x]])),
+s.pos
+)}
+</select>
+</label>
+<label>
+<span>티어</span>
+<select id="filter-tier">
+${options(
+[
+["all","모든 티어"],
+["elite","국대·올스타 레벨"],
+["ace","팀 에이스"],
+["regular","주전"],
+["squad","스쿼드 멤버"]
+],
+s.tier
+)}
+</select>
+</label>
+</div>
+<div class="row spread">
+<p class="muted small">KBO WAR·wRC+는 추정치, MLB OBP·SLG는 미제공입니다.</p>
+<button type="button" data-action="reset-search">조건 초기화</button>
+</div>
+</section>
+
+<section id="search-results" class="section" aria-live="polite"></section>`;
+}
+
+function updateSearch() {
+const box = $("#search-results");
+if (!box) return;
+
+const s = state.search;
+const q = s.q.normalize("NFKC").toLocaleLowerCase();
+
+const a = db.players.filter(p =>
+(
+!q ||
+p.name.normalize("NFKC").toLocaleLowerCase().includes(q)
+) &&
+(s.league === "all" || s.league === p.league) &&
+(s.team === "all" || s.team === p.league + "-" + p.team) &&
+(s.tier === "all" || s.tier === p.tier.key) &&
+(
+s.pos === "all" ||
+(
+s.pos === "SP"
+? p.p && isStarter(p.p)
+: s.pos === "RP"
+? p.p && !isStarter(p.p)
+: p.h && positions(p.h.pos).includes(s.pos)
+)
+)
+);
+
+a.sort((a,b) => {
+const x = cellValue(a,s.sort);
+const y = cellValue(b,s.sort);
+
+if (x === null || x === undefined) {
+return y === null || y === undefined ? 0 : 1;
+}
+
+if (y === null || y === undefined) return -1;
+
+return (
+typeof x === "string"
+? x.localeCompare(String(y),"ko")
+: x - y
+) * s.dir || a.id.localeCompare(b.id);
+});
+
+const pages = Math.max(1,Math.ceil(a.length / 50));
+s.page = Math.min(Math.max(s.page || 1,1),pages);
+
+box.innerHTML = `
+<div class="section-head">
+<h2>검색 결과 <span class="num accent">${fmt(a.length)}</span>명</h2>
+<span class="muted small">페이지당 50명 · 빈 기록은 마지막에 정렬</span>
+</div>
+
+${playerTable(a.slice((s.page - 1) * 50,s.page * 50),true)}
+
+<div class="row spread section">
+<button
+type="button"
+data-action="search-page"
+data-value="-1"
+${s.page === 1 ? " disabled" : ""}
+>이전 페이지</button>
+
+<span class="small">${s.page} / ${pages} 페이지</span>
+
+<button
+type="button"
+data-action="search-page"
+data-value="1"
+${s.page === pages ? " disabled" : ""}
+>다음 페이지</button>
+</div>`;
+}
+
+function renderNews() {
+return `
+${head(
+"리그 뉴스",
+"리그·기간별 상위 10개는 화제성 순위, 그 아래는 추가 수집 기사입니다. 제목을 누르면 원문(또는 네이버 뉴스 검색 결과)으로 이동합니다."
+)}
+
+<div class="section-head">
+${tabs(
+"news-league",
+[["kbo","KBO"],["mlb","MLB"]],
+state.newsLeague,
+true
+)}
+${tabs(
+"news-period",
+[["today","오늘"],["week","일주일"]],
+state.newsPeriod,
+true
+)}
+</div>
+
+<div class="news-list">
+${newsCards(getNews(state.newsLeague,state.newsPeriod,60))}
+</div>`;
+}
+
+function inline(text) {
+return esc(text).replace(/\*\*([^*]+)\*\*/g,"<strong>$1</strong>");
+}
+
+function markdown(source) {
+const lines = String(source ?? "").replace(/\r/g,"").split("\n");
+const out = [];
+let i = 0;
+
+const cells = s =>
+s.trim()
+.replace(/^\|/,"")
+.replace(/\|$/,"")
+.split("|")
+.map(x => x.trim());
+
+const special = s =>
+/^#{2,4}\s/.test(s) ||
+/^-\s/.test(s) ||
+/^\|/.test(s);
+
+while (i < lines.length) {
+const s = lines[i].trim();
+
+if (!s) {
+i++;
+continue;
+}
+
+const h = s.match(/^(#{2,4})\s+(.+)$/);
+
+if (h) {
+out.push(`<h${h[1].length}>${inline(h[2])}</h${h[1].length}>`);
+i++;
+continue;
+}
+
+if (s.startsWith("|")) {
+const block = [];
+
+while (i < lines.length && lines[i].trim().startsWith("|")) {
+block.push(cells(lines[i++]));
+}
+
+const header = block.shift() || [];
+
+if (block[0]?.every(c => /^:?-{3,}:?$/.test(c))) {
+block.shift();
+}
+
+out.push(`
+<div class="table-wrap" tabindex="0" aria-label="칼럼 표">
+<table>
+<thead>
+<tr>${header.map(c => `<th>${inline(c)}</th>`).join("")}</tr>
+</thead>
+<tbody>
+${block.map(row => `
+<tr>${
+header.map((c,j) => `<td>${inline(row[j] || "")}</td>`).join("")
+}</tr>
+`).join("")}
+</tbody>
+</table>
+</div>
+`);
+
+continue;
+}
+
+if (/^-\s/.test(s)) {
+const items = [];
+
+while (i < lines.length && /^-\s/.test(lines[i].trim())) {
+items.push(
+`<li>${inline(lines[i++].trim().replace(/^-\s+/,""))}</li>`
+);
+}
+
+out.push(`<ul>${items.join("")}</ul>`);
+continue;
+}
+
+const para = [];
+
+while (
+i < lines.length &&
+lines[i].trim() &&
+!special(lines[i].trim())
+) {
+para.push(inline(lines[i++].trim()));
+}
+
+out.push(`<p>${para.join("<br>")}</p>`);
+}
+
+return out.join("");
+}
+
+function renderColumns() {
+const a = db.columns.filter(
+c => state.level === "all" || c.level === state.level
+);
+
+return `
+${head(
+"기초부터 전문가까지",
+"숫자를 읽는 방법부터 경기의 맥락까지, 단계별로 쌓는 야구 지식."
+)}
+
+<div class="row spread">
+<p class="muted">
+전체 ${db.columns.length}편 중
+<strong class="accent">${db.columns.filter(c => readSet.has(c.id)).length}편</strong> 읽음
+</p>
+<button
+type="button"
+data-action="level"
+data-value="all"
+aria-pressed="${state.level === "all"}"
+>모든 단계</button>
+</div>
+
+<div class="roadmap" aria-label="학습 단계">
+${LEVELS.map((lv,i) => {
+const all = db.columns.filter(c => c.level === lv);
+
+return `
+<button
+type="button"
+data-action="level"
+data-value="${lv}"
+aria-pressed="${state.level === lv}"
+>
+<small>${i + 1}단계</small>
+<strong>${lv}</strong>
+<small>${all.filter(c => readSet.has(c.id)).length} / ${all.length}편 읽음</small>
+</button>`;
+}).join("")}
+</div>
+
+<div class="grid cards">
+${a.map(c => `
+<article class="card column-card">
+<div class="row spread">
+<span class="pill">${esc(c.level)}</span>
+<span class="small muted">${fmt(num(c.minutes))}분</span>
+</div>
+<h2><a href="#col-${esc(c.id)}">${esc(c.title || "제목 없음")}</a></h2>
+<p>${esc(c.summary || "")}</p>
+<div class="row spread">
+<a class="text-link small" href="#col-${esc(c.id)}">칼럼 읽기</a>
+<span class="pill">${readSet.has(c.id) ? "읽음" : "읽기 전"}</span>
+</div>
+</article>
+`).join("")}
+</div>
+
+${
+!a.length
+? empty("이 단계에 등록된 칼럼이 없습니다. columns.json을 확인하세요.")
+: ""
+}`;
+}
+
+function renderColumn(id) {
+const c = db.columns.find(x => x.id === id);
+if (!c) return notFound("칼럼을 찾을 수 없습니다.");
+
+const refs = Array.isArray(c.refs)
+? c.refs.filter(x => x && typeof x === "object")
+: [];
+
+return `
+<article class="article">
+<a class="text-link small" href="#columns">칼럼 목록</a>
+
+<header class="article-header">
+<div class="row">
+<span class="pill">${esc(c.level)}</span>
+<span class="small muted">${fmt(num(c.minutes))}분 읽기</span>
+</div>
+<h1 style="margin-top:18px">${esc(c.title || "제목 없음")}</h1>
+<p>${esc(c.summary || "")}</p>
+</header>
+
+<div class="card prose">
+${c.body ? markdown(c.body) : empty("본문이 제공되지 않았습니다.")}
+</div>
+
+${
+refs.length
+? `
+<section class="card section">
+<h2>참고자료</h2>
+<ul class="refs">
+${refs.map(r => `
+<li>${external(r.url,r.title || "참고자료")}</li>
+`).join("")}
+</ul>
+</section>`
+: ""
+}
+
+<div class="row spread section">
+<p class="small muted">읽음 표시는 이 브라우저에 저장됩니다.</p>
+<button
+type="button"
+data-action="read"
+data-value="${esc(c.id)}"
+aria-pressed="${readSet.has(c.id)}"
+>${readSet.has(c.id) ? "읽음 해제" : "읽음으로 표시"}</button>
+</div>
+</article>`;
+}
+
+function notFound(s) {
+return `
+${head(s)}
+${empty("주소를 확인하거나 상단 메뉴에서 다시 이동하세요.")}
+<p class="section"><a class="text-link" href="#home">홈으로 이동</a></p>`;
+}
+
+function glossCard(g,full) {
+return `
+<article class="gl-card" id="g-${esc(normTerm(g.key).replace(/[^A-Z0-9]/g,"_"))}">
+<div class="gl-head"><span class="gl-label">${esc(g.label)}</span><span class="muted">${esc(g.full)}</span><span class="pill">${esc(g.cat)}</span></div>
+<p class="gl-kid">🧒 ${esc(g.kid)}</p>
+<dl class="gl-dl">
+<dt>무엇을 계산하나</dt><dd>${esc(g.mean)}</dd>
+<dt>분석에 어떻게 쓰나</dt><dd>${esc(g.use)}</dd>
+${g.bench && g.bench !== "-" ? `<dt>기준값</dt><dd>${esc(g.bench)}</dd>` : ""}
+</dl>
+</article>`;
+}
+function renderGlossary() {
+const cats = [...new Set(GL.list.map(g => g.cat))];
+return `
+<section class="hero"><div>
+<div class="eyebrow">STAT DICTIONARY</div>
+<h1>야구 기록 용어사전</h1>
+<p>사이트에 나오는 모든 기록을 초등학생 눈높이로 풀고, 선수 분석에 어떻게 쓰는지까지 정리했습니다. 다른 페이지에서도 점선 밑줄이 있는 스탯 이름을 누르면 바로 설명이 뜹니다.</p>
+</div><aside><div class="hero-number num">${GL.list.length}</div><small>수록 지표</small></aside></section>
+${cats.map(c => `
+<section class="section">
+<div class="section-head"><h2>${esc(c)}</h2></div>
+<div class="gl-grid">${GL.list.filter(g => g.cat === c).map(g => glossCard(g)).join("")}</div>
+</section>`).join("")}`;
+}
+function decorateTerms(root) {
+if (!root || !GL.list.length) return;
+root.querySelectorAll("th, .stat small, .bar-row .spread > span:first-child, .profile-grid dt, .gl-term-auto").forEach(el => {
+if (el.closest(".gl-card")) return;
+const btn = el.querySelector("button");
+const target = btn || el;
+const text = [...target.childNodes].filter(n => n.nodeType === 3).map(n => n.textContent).join("").trim();
+const key = glossKey(text);
+if (!key || target.querySelector(".gl-q")) return;
+if (btn) {
+const q = document.createElement("span");
+q.className = "gl-q";
+q.setAttribute("role","button");
+q.setAttribute("tabindex","0");
+q.setAttribute("aria-label",text + " 설명 보기");
+q.dataset.g = key;
+q.textContent = "?";
+el.appendChild(q);
+} else {
+el.classList.add("gl-term");
+el.dataset.g = key;
+el.setAttribute("tabindex","0");
+el.setAttribute("role","button");
+}
+});
+}
+function openGloss(key,anchor) {
+const g = GL.byKey[key];
+if (!g) return;
+let pop = document.getElementById("gl-pop");
+if (!pop) {
+pop = document.createElement("div");
+pop.id = "gl-pop";
+pop.setAttribute("role","dialog");
+pop.setAttribute("aria-modal","false");
+document.body.appendChild(pop);
+}
+pop.innerHTML = `<button type="button" class="gl-close" aria-label="닫기">×</button>${glossCard(g)}<a class="small" href="#glossary">용어사전 전체 보기 →</a>`;
+pop.hidden = false;
+const mobile = window.innerWidth < 700;
+pop.classList.toggle("sheet",mobile);
+if (!mobile && anchor) {
+const r = anchor.getBoundingClientRect();
+const w = Math.min(420,window.innerWidth - 24);
+pop.style.width = w + "px";
+pop.style.left = Math.max(12,Math.min(r.left,window.innerWidth - w - 12)) + "px";
+const below = r.bottom + 8;
+pop.style.top = "0px";
+const h = pop.offsetHeight;
+pop.style.top = (below + h > window.innerHeight - 12 ? Math.max(12,r.top - h - 8) : below) + "px";
+} else {
+pop.style.left = pop.style.top = pop.style.width = "";
+}
+pop.querySelector(".gl-close").focus({preventScroll:true});
+}
+function closeGloss() {
+const pop = document.getElementById("gl-pop");
+if (pop) pop.hidden = true;
+}
+document.addEventListener("click",e => {
+const t = e.target.closest(".gl-term, .gl-q");
+if (t) {
+e.preventDefault();
+e.stopPropagation();
+openGloss(t.dataset.g,t);
+return;
+}
+if (e.target.closest(".gl-close") || !e.target.closest("#gl-pop")) closeGloss();
+},true);
+document.addEventListener("keydown",e => {
+if (e.key === "Escape") closeGloss();
+const t = e.target.closest && e.target.closest(".gl-term, .gl-q");
+if (t && (e.key === "Enter" || e.key === " ")) {
+e.preventDefault();
+openGloss(t.dataset.g,t);
+}
+});
+window.addEventListener("scroll",() => {
+const pop = document.getElementById("gl-pop");
+if (pop && !pop.hidden && !pop.classList.contains("sheet")) closeGloss();
+},{passive:true});
+
+function render() {
+if (!ready) return;
+
+const hash = location.hash.slice(1) || "home";
+
+let html;
+let active = "home";
+
+if (!/^[A-Za-z0-9-]+$/.test(hash)) {
+html = notFound("올바르지 않은 주소입니다.");
+} else if (hash === "home") {
+html = renderHome();
+} else if (hash === "kbo" || hash === "mlb") {
+html = renderLeague(hash);
+active = hash;
+} else if (hash.startsWith("player-")) {
+html = renderPlayer(hash.slice(7));
+active = hash.startsWith("player-kbo-") ? "kbo" : "mlb";
+} else if (hash.startsWith("kbo-") || hash.startsWith("mlb-")) {
+active = hash.slice(0,3);
+html = renderTeam(active,hash.slice(4));
+} else if (hash === "search") {
+active = "search";
+html = renderSearch();
+} else if (hash === "glossary") {
+active = "glossary";
+html = renderGlossary();
+} else if (hash === "news") {
+active = "news";
+html = renderNews();
+} else if (hash === "columns") {
+active = "columns";
+html = renderColumns();
+} else if (hash.startsWith("col-")) {
+active = "columns";
+html = renderColumn(hash.slice(4));
+} else {
+html = notFound("페이지를 찾을 수 없습니다.");
+}
+
+$("#app").innerHTML = html;
+$("#app").setAttribute("aria-busy","false");
+
+document.querySelectorAll(".nav a").forEach(a => {
+if (a.getAttribute("href") === "#" + active) {
+a.setAttribute("aria-current","page");
+} else {
+a.removeAttribute("aria-current");
+}
+});
+
+if (hash === "search") updateSearch();
+decorateTerms($("#app"));
+
+document.title =
+($("#app h1")?.textContent.replace(/\s+/g," ") || "야구 분석실") +
+" · DUGOUT BRIEF";
+}
+
+async function boot() {
+const results = await Promise.allSettled(
+FILES.map(async name => {
+const controller = new AbortController();
+const timer = setTimeout(() => controller.abort(),12000);
+
+try {
+const response = await fetch("./data/" + name,{
+cache:"no-store",
+signal:controller.signal
+});
+
+if (!response.ok) {
+throw new Error("HTTP " + response.status);
+}
+
+const text = await response.text();
+let value = text;
+
+if (name.endsWith(".json")) {
+value = JSON.parse(text.replace(/^\uFEFF/,""));
+
+if (
+!value ||
+typeof value !== "object" ||
+["columns.json","glossary.json"].includes(name) && !Array.isArray(value) ||
+!["columns.json","glossary.json"].includes(name) && Array.isArray(value)
+) {
+throw new Error("JSON 최상위 형식 확인 필요");
+}
+}
+
+return {name,value};
+} finally {
+clearTimeout(timer);
+}
+})
+);
+
+const data = {};
+
+results.forEach((r,i) => {
+if (r.status === "fulfilled") {
+data[r.value.name] = r.value.value;
+} else {
+db.issues.push(
+`data/${FILES[i]}: ${
+r.reason?.name === "AbortError"
+? "불러오기 시간 초과"
+: r.reason?.message || "파일을 읽을 수 없음"
+}`
+);
+}
+});
+
+try {
+build(data);
+} catch(e) {
+db.issues.push("데이터 처리 오류: " + e.message);
+}
+
+ready = true;
+
+const updated = $("#updated");
+updated.textContent = dateText(db.meta.updated,true);
+
+if (
+db.meta.updated &&
+!Number.isNaN(new Date(db.meta.updated).getTime())
+) {
+updated.dateTime = new Date(db.meta.updated).toISOString();
+}
+
+$("#issues").innerHTML =
+(
+db.meta.note
+? `<div class="notice">${esc(db.meta.note)}</div>`
+: ""
+) +
+(
+db.issues.length
+? `
+<details class="notice"${db.players.length ? "" : " open"}>
+<summary>데이터 확인 필요 · ${db.issues.length}건</summary>
+<p>index.html 옆 data 폴더에 지정된 파일 8개를 두세요. 로드된 데이터만 표시하며, 가상 데이터는 생성하지 않습니다.</p>
+<ul>${db.issues.map(s => `<li>${esc(s)}</li>`).join("")}</ul>
+${
+location.protocol === "file:"
+? "<p>현재 파일 직접 열기 환경입니다. 정적 HTTP 환경에서 실행해야 파일을 읽을 수 있습니다.</p>"
+: ""
+}
+</details>`
+: ""
+);
+
+render();
+}
+
+$("#skip-link").addEventListener("click",e => {
+e.preventDefault();
+$("#main").focus();
+$("#main").scrollIntoView();
+});
+
+document.addEventListener("click",e => {
+const b = e.target.closest("button[data-action]");
+if (!b) return;
+
+const action = b.dataset.action;
+const v = b.dataset.value;
+
+if (action === "reload") {
+location.reload();
+return;
+}
+
+if (!ready) return;
+
+let redraw = true;
+
+if (action === "period") {
+state.period = v;
+} else if (action === "home-league") {
+state.homeLeague = v;
+} else if (action === "position") {
+state.position = v;
+} else if (action === "leader-type") {
+state.leaderType = v;
+state.metric = v === "hit" ? "AVG" : "ERA";
+} else if (action === "metric") {
+state.metric = v;
+} else if (action === "news-league") {
+state.newsLeague = v;
+} else if (action === "news-period") {
+state.newsPeriod = v;
+} else if (action === "profile-role") {
+state.profileRole = v;
+} else if (action === "level") {
+state.level = v;
+} else if (action === "read") {
+if (readSet.has(v)) readSet.delete(v);
+else readSet.add(v);
+
+try {
+localStorage.setItem(
+"dugout-brief-read-v1",
+JSON.stringify(Array.from(readSet))
+);
+
+toast(
+readSet.has(v)
+? "읽음으로 저장했습니다."
+: "읽음 표시를 해제했습니다."
+);
+} catch {
+toast("저장 공간에 접근할 수 없어 이번 화면에서만 유지됩니다.");
+}
+} else if (action === "sort") {
+const s = state.search;
+
+s.dir = s.sort === v
+? -s.dir
+: ["name","team","pos","tier"].includes(v) ? 1 : -1;
+
+s.sort = v;
+s.page = 1;
+updateSearch();
+redraw = false;
+} else if (action === "search-page") {
+state.search.page = (state.search.page || 1) + Number(v);
+updateSearch();
+redraw = false;
+} else if (action === "reset-search") {
+Object.assign(state.search,{
+q:"",
+league:"all",
+team:"all",
+pos:"all",
+tier:"all",
+sort:"war",
+dir:-1,
+page:1
+});
+} else {
+redraw = false;
+}
+
+if (redraw) render();
+});
+
+document.addEventListener("input",e => {
+if (e.target.id === "query") {
+state.search.q = e.target.value;
+state.search.page = 1;
+clearTimeout(searchTimer);
+searchTimer = setTimeout(updateSearch,120);
+}
+});
+
+document.addEventListener("change",e => {
+const key = {
+"filter-league":"league",
+"filter-team":"team",
+"filter-pos":"pos",
+"filter-tier":"tier"
+}[e.target.id];
+
+if (!key) return;
+
+state.search[key] = e.target.value;
+state.search.page = 1;
+
+if (key === "league") {
+state.search.team = "all";
+$("#filter-team").innerHTML = teamOptions();
+}
+
+updateSearch();
+});
+
+window.addEventListener("hashchange",() => {
+state.profileRole = "hit";
+render();
+window.scrollTo({top:0,behavior:"instant"});
+$("#main").focus({preventScroll:true});
+});
+
+boot();
+}
+</script>
+</body>
+</html>

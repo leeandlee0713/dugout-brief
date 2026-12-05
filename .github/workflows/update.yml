@@ -1,0 +1,36 @@
+name: update-data
+on:
+  schedule:
+    - cron: "7 * * * *"   # 매시 7분 (UTC) = 매시간
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Collect KBO / MLB / news
+        run: node scripts/update.mjs
+      - name: Commit if data changed (heartbeat at least daily)
+        run: |
+          git config user.name "dugout-bot"
+          git config user.email "dugout-bot@users.noreply.github.com"
+          if ! git diff --quiet -- data scripts/cache.json ':!data/status.json'; then
+            git add data scripts/cache.json
+            git commit -m "data: $(date -u +%FT%RZ)"
+          else
+            last=$(git log -1 --format=%ct)
+            if [ $(( $(date +%s) - last )) -gt 72000 ]; then
+              git add data/status.json
+              git commit -m "heartbeat: $(date -u +%FT%RZ)"
+            fi
+          fi
+          git push || (git pull --rebase && git push)
