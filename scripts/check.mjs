@@ -10,7 +10,7 @@ const read=f=>fs.readFileSync(root+f,'utf8');
 const json=f=>JSON.parse(read(f));
 const html=read('index.html');
 let script=html.split('<script>')[1].split('</script>')[0];
-script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML,profileData,moneyText,entryText,introTitle};\n}';
+script=script.slice(0,script.lastIndexOf('boot();'))+'globalThis.app={db,state,build,FILES,renderHome,renderCompare,renderLeague,renderTeam,renderPlayer,renderGlossary,allStarTeams,oneLine,writtenIntro,hsStandings,seasonCards,topText,cellValue,cellHTML,profileData,moneyText,entryText,introTitle};\n}';
 const context=vm.createContext({console,URL,Intl,setTimeout,clearTimeout,document:{addEventListener(){},querySelector(){return {addEventListener(){}}}},window:{addEventListener(){}},localStorage:{getItem(){return null}},location:{hash:''}});
 vm.runInContext(script,context);
 const a=context.app,data={};
@@ -49,7 +49,13 @@ for(const p of a.db.players.filter(p=>p.league==='hs')){
 assert.equal(mismatch.length,0,JSON.stringify(mismatch.slice(0,8)));
 let routes=0;
 const check=(html,label)=>{assert.ok(html.length>10,label);assert.ok(!/\b(?:undefined|NaN|Infinity)\b/.test(html),label+' invalid value');routes++;};
-check(a.renderHome(),'home');check(a.renderGlossary(),'glossary');
+for(const l of ['kbo','hs','mlb','npb']){a.state.homeLeague=l;const h=a.renderHome();check(h,'home '+l);assert.ok(h.includes('class="kpis"'),'kpi '+l);}a.state.homeLeague='kbo';
+{const P=a.db.players,hit=l=>P.filter(p=>p.league===l&&p.h&&!p.p),pit=l=>P.filter(p=>p.league===l&&p.p&&!p.h);
+ const pairs=[[hit('kbo')[0],hit('kbo')[1]],[pit('kbo')[0],pit('mlb')[0]],[hit('hs')[0],hit('npb')[0]],[hit('kbo')[0],pit('kbo')[0]],...P.filter(p=>p.h&&p.p).slice(0,2).map(x=>[x,hit('mlb')[0]])];
+ check(a.renderCompare(''),'compare empty');check(a.renderCompare(pairs[0][0].id),'compare one');check(a.renderCompare('-vs-'+pairs[0][1].id),'compare b only');
+ for(const [x,y] of pairs){const h=a.renderCompare(x.id+'-vs-'+y.id);check(h,'compare '+x.id+' '+y.id);}
+ assert.ok(a.renderCompare(pairs[0][0].id+'-vs-'+pairs[0][1].id).includes('cmp-table'),'compare table');}
+check(a.renderGlossary(),'glossary');
 for(const l of ['kbo','hs','mlb','npb']){
  check(a.renderLeague(l),l);
  for(const mode of ['all','u24']){const squad=a.allStarTeams(l,mode).flatMap(x=>Object.values(x));assert.equal(new Set(squad.map(x=>x.id)).size,squad.length,'duplicate all star');if(mode==='u24')assert.ok(squad.every(x=>x.age<=24));}
