@@ -421,6 +421,9 @@ margin-bottom:18px;
 }
 .filters label{font-size:.875rem;color:var(--muted)}
 .filters label span{display:block;margin-bottom:6px}
+.roster-filters{display:grid;gap:10px;margin:0 0 14px}
+.roster-sub{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px}
+.roster-sub .tabs{flex-wrap:wrap}
 .news-item{padding:17px 0;border-bottom:1px solid var(--line)}
 .news-item:last-child{border-bottom:0}
 .news-item h3{font-size:1rem;margin:7px 0}
@@ -853,6 +856,7 @@ position:"C",
 leaderType:"hit",
 metric:"AVG",
 newsLeague:"kbo",
+roster:{key:"",role:"all",sub:"all"},
 newsPeriod:"today",
 asMode:"all",
 hsHalf:"후반기",
@@ -1629,12 +1633,10 @@ function renderHome() {
 const l = state.homeLeague;
 const period = state.period;
 
-const brief = Array.isArray(db.meta.briefing?.[period])
-? db.meta.briefing[period]
-: [];
+const briefKey = period === "month" && !Array.isArray(db.news[l + "_month"]) ? "week" : period;
+const brief = getNews(l,briefKey,8);
 
 const ranked = rankPlayers(l);
-const newsPeriod = period === "today" ? "today" : "week";
 const pos = state.position;
 
 const positionPlayers = ranked.filter(p =>
@@ -1723,15 +1725,18 @@ true
 <section class="card">
 <div class="card-title">
 <h2>${{today:"오늘",week:"이번 주",month:"이번 달"}[period]}의 브리핑</h2>
-<span class="pill">주요 뉴스 요약</span>
+<span class="pill">${leagueName(l)} 주요 뉴스 ${brief.length || 8}</span>
 </div>
 ${
 brief.length
-? `<ul class="brief-list">${
-brief.map(s => `<li>${esc(s)}</li>`).join("")
-}</ul>`
-: empty("이 기간의 브리핑이 아직 없습니다.")
+? `<ol class="brief-list">${
+brief.map(n => `<li>${
+safeURL(n.url) ? external(n.url,n.title || "제목 없음") : esc(n.title || "제목 없음")
+} <span class="muted small">${esc(n.source || "출처 미상")}${finite(n.outlets) && n.outlets > 1 ? " · " + esc(n.outlets) + "개 매체" : ""}</span></li>`).join("")
+}</ol>`
+: empty("이 기간의 " + leagueName(l) + " 뉴스가 아직 없습니다.")
 }
+${briefKey !== period ? note("한 달 뉴스가 쌓이기 전이라 이번 주 화제성 순위로 대신 보여줍니다.") : ""}
 ${windowHTML}
 </section>
 
@@ -1759,10 +1764,10 @@ EST(l)
 
 <section class="card">
 <div class="card-title">
-<h2>${leagueName(l)} ${newsPeriod === "today" ? "오늘" : "주간"} 뉴스</h2>
+<h2>${leagueName(l)} 최신 뉴스</h2>
 <a class="text-link small" href="#news">전체 뉴스</a>
 </div>
-${newsCards(getNews(l,newsPeriod).slice(0,3),true)}
+${newsCards(getNews(l,"latest").slice(0,3),true)}
 </section>
 </div>
 
@@ -2709,12 +2714,91 @@ desc(ps.filter(p => finite(p.war)),p => p.war).slice(0,5)
 </section>
 </div>
 
+${rosterSection(l,t,ps)}`;
+}
+
+const HIT_SUBS = [
+["C","포수",["C"]],
+["IF","내야수 전체",["1B","2B","3B","SS","IF"]],
+["1B","1루수",["1B"]],
+["2B","2루수",["2B"]],
+["3B","3루수",["3B"]],
+["SS","유격수",["SS"]],
+["OF","외야수 전체",["LF","CF","RF","OF"]],
+["LF","좌익수",["LF"]],
+["CF","중견수",["CF"]],
+["RF","우익수",["RF"]],
+["DH","지명타자",["DH"]],
+["UT","유틸리티·기타",["UT","X",""]]
+];
+
+const RAW_POS_KO = {"포수":"C","1루수":"1B","2루수":"2B","3루수":"3B","유격수":"SS","좌익수":"LF","중견수":"CF","우익수":"RF","지명타자":"DH","내야수":"IF","외야수":"OF"};
+
+function rawPos(p) {
+const r = String(p.h?.pos ?? "").trim();
+return RAW_POS_KO[r] || r.toUpperCase();
+}
+
+function pitchSubs(l) {
+if (l === "hs") return [["SP","선발형",p => isStarter(p.p)],["RP","구원형",p => !isStarter(p.p)]];
+const est = l === "npb" ? "(추정)" : "";
+return [
+["SP","선발" + est,p => isStarter(p.p)],
+["RP","구원" + est,p => !isStarter(p.p)],
+["CL","마무리 · 세이브 기록",p => !isStarter(p.p) && num(p.p.SV) > 0],
+["SU","필승조 · 홀드 기록",p => !isStarter(p.p) && num(p.p.HLD) > 0]
+];
+}
+
+const COMMON_COLS = ["name","team","pos","tier","age","war"];
+const HIT_COLS = ["PA","AVG","OBP","SLG","OPS","HR","RBI","SB","wRCplus"];
+const PIT_COLS = ["G","GS","IP","W","L","SV","HLD","ERA","WHIP","SO","FIP","K9"];
+
+function rosterSection(l,t,ps) {
+const key = l + "-" + t.ab;
+if (state.roster.key !== key) state.roster = {key,role:"all",sub:"all"};
+const r = state.roster;
+
+const pit = ps.filter(p => p.p);
+const hit = ps.filter(p => p.h);
+
+let subs = [];
+if (r.role === "pit") subs = pitchSubs(l).map(([v,label,f]) => [v,label,pit.filter(f)]);
+if (r.role === "hit") subs = HIT_SUBS.map(([v,label,codes]) => [v,label,hit.filter(p => codes.includes(rawPos(p)))]);
+subs = subs.filter(x => x[2].length);
+if (l === "hs") subs = subs.filter(x => !(["CL","SU"].includes(x[0])));
+
+if (r.sub !== "all" && !subs.some(x => x[0] === r.sub)) r.sub = "all";
+
+const base = r.role === "pit" ? pit : r.role === "hit" ? hit : ps;
+const list = r.sub === "all" ? base : subs.find(x => x[0] === r.sub)[2];
+
+const cols = r.role === "pit"
+? TABLE_COLS.filter(([k]) => COMMON_COLS.includes(k) || PIT_COLS.includes(k))
+: r.role === "hit"
+? TABLE_COLS.filter(([k]) => COMMON_COLS.includes(k) || HIT_COLS.includes(k))
+: TABLE_COLS;
+
+const label = r.role === "pit" ? "투수" : r.role === "hit" ? "타자" : "전체";
+const subLabel = r.sub === "all" ? "" : " · " + subs.find(x => x[0] === r.sub)[1];
+
+return `
 <section class="section">
 <div class="section-head">
 <h2>전체 선수 기록</h2>
-<span class="muted small">${ps.length}명 · WAR 내림차순</span>
+<span class="muted small">${label}${esc(subLabel)} ${list.length}명 · WAR 내림차순</span>
 </div>
-${playerTable(desc(ps,p => p.war),false)}
+<div class="roster-filters">
+${tabs("roster-role",[["all","전체 " + ps.length],["pit","투수 " + pit.length],["hit","타자 " + hit.length]],r.role)}
+${subs.length ? `<div class="roster-sub">
+<span class="muted small">${r.role === "pit" ? "투수 세부 보직" : "타자 세부 포지션"}</span>
+${tabs("roster-sub",[["all","전체 " + base.length],...subs.map(([v,label,a]) => [v,label + " " + a.length])],r.sub)}
+</div>` : ""}
+</div>
+${playerTable(desc(list,p => p.war),false,cols)}
+${r.role === "hit" ? note("세부 포지션은 기록 파일에 등록된 주 포지션 기준입니다. 고교·NPB처럼 내야수·외야수로만 등록된 선수는 '내야수 전체'·'외야수 전체'에서 볼 수 있습니다.") : ""}
+${r.role === "pit" && l !== "hs" ? note("선발·구원은 선발 등판이 전체 등판의 절반 이상인지로 나눕니다" + (l === "npb" ? "(NPB 선발 등판은 추정치)" : "") + ". 마무리·필승조는 구원 투수 중 세이브·홀드를 1개 이상 기록한 선수이며, 두 목록에 함께 나올 수 있습니다.") : ""}
+${r.role === "pit" && l === "hs" ? note("고교 선발형·구원형은 등판당 이닝으로 추정한 분류입니다. 수집 기록에 세이브·홀드가 없어 마무리·필승조는 나누지 않습니다.") : ""}
 </section>`;
 }
 
@@ -3250,7 +3334,7 @@ if (key === "war") return fmt(v,1);
 return fmt(v);
 }
 
-function playerTable(players,sortable) {
+function playerTable(players,sortable,cols=TABLE_COLS) {
 if (!players.length) return empty("조건에 맞는 선수가 없습니다.");
 
 return `
@@ -3258,7 +3342,7 @@ return `
 <table>
 <thead>
 <tr>
-${TABLE_COLS.map(([key,label]) => `
+${cols.map(([key,label]) => `
 <th scope="col"${
 sortable
 ? ` aria-sort="${
@@ -3288,7 +3372,7 @@ state.search.sort === key
 <tbody>
 ${players.map(p => `
 <tr>
-${TABLE_COLS.map(([key]) => `
+${cols.map(([key]) => `
 <td class="${
 key === "name"
 ? "player-cell"
@@ -3469,7 +3553,7 @@ function renderNews() {
 return `
 ${head(
 "리그 뉴스",
-"오늘·일주일은 여러 매체가 함께 다룬 정도와 검색 노출을 합친 화제성 순위로, 매시간 다시 판단해 유지하거나 뺍니다. 최신은 6시간마다 최근 12시간 기사를 화제성을 반영해 새로 고릅니다."
+"리그 탭마다 제목에 해당 리그 키워드(리그명·구단·대회 등)가 있는 기사만 모읍니다. 오늘·일주일·한 달은 여러 매체가 함께 다룬 정도와 검색 노출을 합친 화제성 순위로, 매시간 다시 판단해 유지하거나 뺍니다. 최신은 6시간마다 최근 12시간 기사를 화제성을 반영해 새로 고릅니다."
 )}
 
 <div class="section-head">
@@ -3481,7 +3565,7 @@ true
 )}
 ${tabs(
 "news-period",
-[["latest","최신"],["today","오늘"],["week","일주일"]],
+[["latest","최신"],["today","오늘"],["week","일주일"],["month","한 달"]],
 state.newsPeriod,
 true
 )}
@@ -4014,6 +4098,11 @@ state.metric = v === "hit" ? "AVG" : "ERA";
 state.metric = v;
 } else if (action === "news-league") {
 state.newsLeague = v;
+} else if (action === "roster-role") {
+state.roster.role = v;
+state.roster.sub = "all";
+} else if (action === "roster-sub") {
+state.roster.sub = v;
 } else if (action === "hs-scope") {
 state.hsScope = v;
 state.hsEloAll = false;

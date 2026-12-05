@@ -103,7 +103,7 @@ await step("news", async () => {
   news = await updateNews({ pool, prev: prevNews });
   const body = n => JSON.stringify({ ...n, collected: "" });
   if (body(news) !== body(prevNews)) { fs.writeFileSync(D("news.json"), JSON.stringify(news)); changed = true; }
-  status.ok.news = ["kbo", "hs", "mlb", "npb"].flatMap(l => ["today", "week", "latest"].map(p => l + "_" + p)).map(k => `${k}:${news[k]?.length ?? 0}`).join(" ");
+  status.ok.news = ["kbo", "hs", "mlb", "npb"].flatMap(l => ["today", "week", "month", "latest"].map(p => l + "_" + p)).map(k => `${k}:${news[k]?.length ?? 0}`).join(" ");
 });
 
 // Briefing: today/week = top headlines (auto); month stays hand-written
