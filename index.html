@@ -271,6 +271,18 @@ th[aria-sort="descending"] button:after{content:" ▼";color:var(--accent);font-
 .cmp-legend span:before{content:"";display:inline-block;width:12px;height:3px;margin-right:6px;vertical-align:middle}
 .cmp-legend .a:before{background:var(--text)}
 .cmp-legend .b:before{background:var(--down)}
+.front-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0;margin:0;border-top:1px solid var(--line)}
+.front-grid>div{padding:12px 16px 12px 0;border-right:1px solid var(--line);display:grid;gap:2px}
+.front-grid>div+div{padding-left:16px}
+.front-grid>div:last-child{border-right:0}
+.front-grid dt{font-size:.8125rem;color:var(--muted);font-weight:600}
+.front-grid dd{margin:0;font:750 1.15rem/1.3 var(--font-head)}
+@media(max-width:600px){.front-grid{grid-template-columns:1fr}.front-grid>div{border-right:0;border-bottom:1px solid var(--line);padding-left:0!important}}
+.sim-tools{padding:14px 18px;margin-bottom:16px}
+.tool-row{display:flex;flex-wrap:wrap;gap:8px 18px;margin-top:10px}
+.tool{display:flex;flex-direction:column;min-width:64px}
+.tool small{color:var(--muted);font-size:.75rem}
+.tool b{font:750 1.25rem/1.1 var(--font-head)}
 .sim-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
 .sim-grid.four{grid-template-columns:repeat(4,minmax(0,1fr))}
 .sim-col{padding:16px 18px}
@@ -585,11 +597,13 @@ const FILES = [
 "contracts.json",
 "names_mlb.json",
 "team_reviews.json",
+"mlb_ext.json",
+"front_office.json",
 "drafts.json",
 "draft_mlb.json",
 "prospects.json"
 ];
-const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","names_mlb.json","team_reviews.json","drafts.json","draft_mlb.json","prospects.json"]);
+const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","names_mlb.json","team_reviews.json","mlb_ext.json","front_office.json","drafts.json","draft_mlb.json","prospects.json"]);
 
 const SCHEMA = {
 mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
@@ -1059,6 +1073,7 @@ db.prospects=data["prospects.json"]||{};
 db.profileMeta=data["profile_meta.json"]||{};
 db.contracts=data["contracts.json"]||{};
 db.teamReviews=data["team_reviews.json"]||{};
+db.front=data["front_office.json"]||{};
 db.hsDetails=data["hs_details.json"]||{};
 db.hsGames=Array.isArray(data["hs_games.json"])?data["hs_games.json"]:[];
 buildGlossary(data["glossary.json"]);
@@ -1140,6 +1155,8 @@ p[type === "hit" ? "h" : "p"] = r;
 map.forEach(p => {
 if (l === "kbo") attachDetail(p,data);
 if (l === "mlb") {
+const ex = data["mlb_ext.json"];
+if (ex) { const eh = ex.h?.[p.name + "|" + p.team], ep = ex.p?.[p.name + "|" + p.team]; p.ext = {h:eh || null,p:ep || null,bio:eh || ep || null}; }
 const nm = data["names_mlb.json"]?.players?.[p.name];
 const ko = nm?.ko || nm?.wikidata;
 if (ko) {
@@ -2359,6 +2376,15 @@ ${hs ? `<td class="num">${fmt(p.p.G)}</td>` : `<td class="num">${fmt(p.p.GS)}</t
 : empty("해당 투수 기록이 없습니다.");
 }
 
+function frontCard(l,t) {
+const a = l === "kbo" ? db.front?.teams?.[t.ab] : null;
+if (!Array.isArray(a) || !a.length) return "";
+const d = String(db.front.asOf || "").split("-");
+return `<section class="card section">
+<div class="card-title"><h2>프런트·코칭 수뇌부</h2><span class="pill">${d.length === 3 ? `${+d[0]}년 ${+d[1]}월 ${+d[2]}일 기준` : "2027시즌 준비"}</span></div>
+<dl class="front-grid">${a.map(x => `<div><dt>${esc(x.role)}${x.new ? ' <span class="tier tier-elite">신임</span>' : ""}</dt><dd>${esc(x.name)}</dd>${x.memo ? `<small class="muted">${esc(x.memo)}</small>` : ""}</div>`).join("")}</dl>
+</section>`;
+}
 function teamReview(l,t) {
 const r = l === "kbo" ? db.teamReviews?.teams?.[t.ab] : null;
 if (!r?.text) return "";
@@ -2455,7 +2481,7 @@ EST(l)
 : "MLB 파일에 OBP·wOBA가 없어 해당 칸은 비워두고 OPS를 대체 기준으로 타순을 추천합니다. 부상·최근 출장·좌우 매치업은 반영하지 않습니다."
 )}
 </section>
-
+${frontCard(l,t)}
 <div class="grid two section">
 <section class="card">
 <div class="card-title">
@@ -3705,109 +3731,231 @@ openGloss(t.dataset.g,t);
 });
 
 
-/* ---------- 유사 선수 ---------- */
-// 리그마다 상위권 선수(WAR 순)만 후보로 두고, 각 지표의 리그 내 백분위가 가까운 순으로 3명씩 고른다.
-// 리그 수준 차이는 백분위(리그 안에서의 위치)로 맞춘다. 고교 선수 후보는 고교 선수 화면에서만 쓴다.
-const SIM = {
-h:[["OPS","생산력",1.5,false],["AVG","정확도",1,false],["HRr","장타력",1.3,false],["SBr","주력",.8,false],["wRCplus","득점 생산",1,false]],
-p:[["ERA","실점 억제",1.3,true],["WHIP","출루 억제",1.1,true],["K9","탈삼진",1.2,false],["FIP","수비 무관 투구",.8,true]]
+/* ---------- 유사 선수 (Dugout Comp) ----------
+   스카우트식 '툴 컴프' + 통계식 '성적 컴프'를 합친 방식.
+   1) 표본 보정: 비율 기록을 리그 평균 쪽으로 당겨(안정화 표본 기준) 작은 표본의 착시를 줄인다.
+   2) 툴 등급: 각 리그 안에서 20-80 스카우팅 스케일로 환산해 리그 수준 차이를 지운다.
+   3) 문맥: 수비 위치군·투타·체격·나이(커리어 단계)·보직을 가중치로 반영한다.
+   4) 후보: 리그별 상위권(WAR 순) 선수 안에서 가중 유클리드 거리가 가장 가까운 3명. */
+const COMP = {
+pool:{h:60,SP:40,RP:30},
+// 안정화 표본(타석·상대 타자 수): 이만큼 쌓여야 실력 신호가 절반 이상
+stab:{K:60,BB:120,ISO:160,HR:170,AVG:900,SB:200,GB:80,pK:70,pBB:170,pHR:1200,pGB:70},
+hit:[["hit","정확",1.0],["pow","파워",1.3],["eye","선구",1.0],["con","컨택",0.8],["spd","스피드",0.8],["gb","타구 성향",0.4],["bat","득점 생산",0.7]],
+pit:[["stuff","구위",1.3],["cmd","제구",1.1],["hr","피홈런 억제",0.6],["gb","땅볼 유도",0.6],["prev","실점 억제",0.8],["len","이닝 소화",0.7]]
 };
-const SIM_POOL = {h:50,SP:30,RP:25};
-const simCache = new Map();
-function simVal(p,role,key) {
+const compCache = new Map();
+const nz = v => { const n = num(v); return n === null ? null : n; };
+function compBio(p) {
+if (p._bio !== undefined) return p._bio;
+let b = null;
+if (p.league === "mlb") b = p.ext?.bio ? {bats:p.ext.bio.bats,throws:p.ext.bio.throws,hcm:p.ext.bio.hcm,kg:p.ext.bio.kg} : null;
+else if (p.league === "kbo") {
+const bio = db.profiles?.[p.id]?.bio || {};
+const hand = String(bio["포지션"] || "").match(/\((.)투(.)타\)/);
+const body = String(bio["신장/체중"] || "").match(/(\d+)cm\/(\d+)kg/);
+b = {throws:hand ? {"우":"R","좌":"L"}[hand[1]] : "",bats:hand ? {"우":"R","좌":"L","양":"S"}[hand[2]] : "",hcm:body ? +body[1] : null,kg:body ? +body[2] : null};
+}
+return (p._bio = b);
+}
+function compRaw(p,role) {
 const r = p[role];
 if (!r) return null;
-if (key === "HRr") return divide(r.HR,r.PA);
-if (key === "SBr") return divide(r.SB,r.PA);
-return finite(r[key]) ? r[key] : null;
+const x = p.league === "mlb" ? (p.ext?.[role] || {}) : {};
+const det = r.det || {};
+if (role === "h") {
+const PA = r.PA || 0;
+const H = r.H ?? x.H, AB = r.AB ?? x.AB, BB = r.BB ?? x.BB, SO = r.SO ?? x.SO, HBP = r.HBP ?? x.HBP ?? 0;
+const d2 = r["2B"] ?? x["2B"], d3 = r["3B"] ?? x["3B"];
+const SLG = finite(r.SLG) ? r.SLG : finite(x.SLG) ? x.SLG : (finite(H) && finite(AB) && AB > 0 ? (H + (d2||0) + 2*(d3||0) + 3*(r.HR||0)) / AB : null);
+const AVG = finite(r.AVG) ? r.AVG : divide(H,AB);
+const GO = nz(det.GO ?? x.GO), AO = nz(det.AO ?? x.AO);
+return {n:PA,AVG,ISO:finite(SLG) && finite(AVG) ? SLG - AVG : null,HR:divide(r.HR,PA),BB:divide(BB,PA),K:divide(SO,PA),
+SB:divide(r.SB,PA),T3:divide(d3,PA),GB:finite(GO) && finite(AO) && GO + AO > 0 ? GO / (GO + AO) : null,wrc:finite(r.wRCplus) ? r.wRCplus : null};
 }
-function simEnough(p,role) {
-const hs = p.league === "hs";
-return role === "h" ? (p.h?.PA ?? 0) >= (hs ? 15 : 80) : (p.p?.IP ?? 0) >= (hs ? 8 : 20);
+const IP = r.IP || 0;
+const BB = r.BB ?? x.BB, SO = r.SO, HR = r.HR ?? x.HR, H = r.H ?? x.H, HBP = r.HBP ?? x.HBP ?? 0;
+const TBF = nz(det.TBF) ?? x.TBF ?? (finite(H) && finite(BB) ? Math.round(IP * 2.9 + H + BB + HBP) : null);
+const GO = nz(det.GO ?? x.GO), AO = nz(det.AO ?? x.AO);
+const FIP = finite(r.FIP) ? r.FIP : null;
+return {n:TBF || IP * 4.2,K:divide(SO,TBF),BB:divide(BB,TBF),HR9:divide((HR ?? 0) * 9,IP),GB:finite(GO) && finite(AO) && GO + AO > 0 ? GO / (GO + AO) : null,
+prev:FIP ?? r.ERA ?? null,len:divide(IP,r.G),gs:divide(r.GS,r.G)};
 }
-function simSorted(l,role,key) {
-const k = l + role + key;
-if (!simCache.has(k)) simCache.set(k,db.players.filter(x => x.league === l && simEnough(x,role)).map(x => simVal(x,role,key)).filter(finite).sort((a,b) => a - b));
-return simCache.get(k);
+// 리그 기준값(평균·표준편차): 일정 표본 이상 선수 기준
+function compBase(l,role) {
+const k = "base" + l + role;
+if (compCache.has(k)) return compCache.get(k);
+const hs = l === "hs";
+const rows = db.players.filter(p => p.league === l && p[role] && (role === "h" ? (p.h.PA || 0) >= (hs ? 30 : 150) : (p.p.IP || 0) >= (hs ? 15 : 40))).map(p => compRaw(p,role)).filter(Boolean);
+const stat = key => {
+const a = rows.map(r => r[key]).filter(finite);
+if (a.length < 5) return null;
+const m = a.reduce((s,v) => s + v,0) / a.length;
+const sd = Math.sqrt(a.reduce((s,v) => s + (v - m) ** 2,0) / a.length) || 1e-9;
+return {m,sd};
+};
+const keys = role === "h" ? ["AVG","ISO","HR","BB","K","SB","T3","GB","wrc"] : ["K","BB","HR9","GB","prev","len"];
+const out = Object.fromEntries(keys.map(key => [key,stat(key)]));
+compCache.set(k,out);
+return out;
 }
-function simPct(p,role,key,lower) {
-const v = simVal(p,role,key);
-const a = simSorted(p.league,role,key);
-if (!finite(v) || !a.length) return null;
-let lo = 0, hi = a.length;
-while (lo < hi) { const m = (lo + hi) >> 1; if (a[m] < v) lo = m + 1; else hi = m; }
-let eq = lo;
-while (eq < a.length && a[eq] === v) eq++;
-const pct = (lo + (eq - lo) / 2) / a.length * 100;
-return lower ? 100 - pct : pct;
+// 표본 보정 후 z점수
+function compZ(raw,base,key,stabKey,lower=false) {
+const b = base[key];
+if (!b || !finite(raw[key])) return null;
+const s = COMP.stab[stabKey];
+const v = s ? (raw[key] * raw.n + b.m * s) / (raw.n + s) : raw[key];
+const z = (v - b.m) / b.sd;
+return lower ? -z : z;
 }
-function simGroup(p) {
+const grade = z => finite(z) ? Math.max(20,Math.min(80,Math.round(50 + 10 * z))) : null;
+const avgZ = parts => { const a = parts.filter(([z]) => finite(z)); if (!a.length) return null; const w = a.reduce((s,[,w]) => s + w,0); return a.reduce((s,[z,w]) => s + z * w,0) / w; };
+function compTools(p,role) {
+const k = "tools" + p.id + role;
+if (compCache.has(k)) return compCache.get(k);
+const raw = compRaw(p,role), b = compBase(p.league,role);
+let t = null;
+if (raw) {
+if (role === "h") {
+const zK = compZ(raw,b,"K","K",true);
+t = {
+hit:grade(avgZ([[compZ(raw,b,"AVG","AVG"),.65],[zK,.35]])),
+pow:grade(avgZ([[compZ(raw,b,"ISO","ISO"),.6],[compZ(raw,b,"HR","HR"),.4]])),
+eye:grade(compZ(raw,b,"BB","BB")),
+con:grade(zK),
+spd:grade(avgZ([[compZ(raw,b,"SB","SB"),.75],[compZ(raw,b,"T3","SB"),.25]])),
+gb:grade(compZ(raw,b,"GB","GB")),
+bat:grade(compZ(raw,b,"wrc",null))
+};
+} else {
+t = {
+stuff:grade(compZ(raw,b,"K","pK")),
+cmd:grade(compZ(raw,b,"BB","pBB",true)),
+hr:grade(compZ(raw,b,"HR9","pHR",true)),
+gb:grade(compZ(raw,b,"GB","pGB")),
+prev:grade(compZ(raw,b,"prev",null,true)),
+len:grade(compZ(raw,b,"len",null))
+};
+}
+}
+compCache.set(k,t);
+return t;
+}
+const POS_VAL = {C:6,SS:5,CF:4,"2B":3,"3B":3,RF:2,LF:2,"1B":1,DH:0};
+const POS_FAM = {C:"C","1B":"CB",DH:"CB","3B":"IF","2B":"MI",SS:"MI",LF:"OF",CF:"OF",RF:"OF"};
+function compPos(p) {
 const raw = String(p.h?.pos ?? "").toUpperCase();
-if (["IF"].includes(raw)) return "IF";
+if (raw === "IF") return {fam:"IF",val:3};
+if (raw === "OF") return {fam:"OF",val:2.5};
 const pos = positions(p.h?.pos)[0];
-return {C:"C","1B":"CB",DH:"CB","3B":"3B","2B":"MI",SS:"MI",LF:"OF",CF:"OF",RF:"OF"}[pos] || "UT";
+return {fam:POS_FAM[pos] || "UT",val:POS_VAL[pos] ?? 2};
 }
-function simPool(l,role,sp) {
+function compArchetype(t,role) {
+if (!t) return "";
+const g = k => t[k] ?? 50;
+if (role === "h") {
+if (g("pow") >= 62 && g("eye") >= 58) return "장타·선구형 중심타자";
+if (g("pow") >= 62 && g("con") < 45) return "한 방에 집중한 거포";
+if (g("pow") >= 60) return "장타형 타자";
+if (g("hit") >= 60 && g("spd") >= 58) return "교타·주루형";
+if (g("hit") >= 60 && g("pow") < 48) return "컨택 중심 교타자";
+if (g("eye") >= 60) return "출루형 타자";
+if (g("spd") >= 62) return "주루 특화형";
+if (g("hit") >= 55 && g("pow") >= 55) return "균형 잡힌 타자";
+return "평균형 타자";
+}
+if (g("stuff") >= 62 && g("cmd") >= 55) return "구위·제구 겸비형";
+if (g("stuff") >= 60 && g("cmd") < 45) return "구위형(제구 과제)";
+if (g("stuff") >= 60) return "탈삼진형";
+if (g("cmd") >= 60 && g("stuff") < 50) return "제구·맞혀 잡기형";
+if (g("gb") >= 60) return "땅볼 유도형";
+if (g("prev") >= 60) return "실점 억제형";
+return "평균형 투수";
+}
+function compPool(l,role,sp) {
 const k = "pool" + l + role + sp;
-if (!simCache.has(k)) {
-const a = db.players.filter(x => x.league === l && x[role] && simEnough(x,role) && finite(x.war) && (role === "h" || isStarter(x.p) === sp));
+if (!compCache.has(k)) {
+const hs = l === "hs";
+const a = db.players.filter(x => x.league === l && x[role] && finite(x.war) && (role === "h" ? (x.h.PA || 0) >= (hs ? 30 : 120) : (x.p.IP || 0) >= (hs ? 12 : 30) && isStarter(x.p) === sp));
 a.sort((x,y) => (y.war - x.war) || x.id.localeCompare(y.id));
-simCache.set(k,a.slice(0,role === "h" ? SIM_POOL.h : sp ? SIM_POOL.SP : SIM_POOL.RP));
+compCache.set(k,a.slice(0,role === "h" ? COMP.pool.h : sp ? COMP.pool.SP : COMP.pool.RP));
 }
-return simCache.get(k);
+return compCache.get(k);
 }
-function simVector(p,role) {
-return SIM[role].map(([key,,,lower]) => simPct(p,role,key,lower));
+function compDistance(p,x,role) {
+const A = compTools(p,role), B = compTools(x,role);
+if (!A || !B) return null;
+let d = 0, w = 0;
+const shared = [];
+for (const [k,label,wt] of COMP[role === "h" ? "hit" : "pit"]) {
+if (!finite(A[k]) || !finite(B[k])) continue;
+const diff = A[k] - B[k];
+d += wt * diff * diff; w += wt;
+if (Math.abs(diff) <= 6 && Math.min(A[k],B[k]) >= 57) shared.push(label);
+}
+if (w < 2) return null;
+let dist = Math.sqrt(d / w); // 툴 등급 단위(10 = 1 표준편차)
+const notes = [];
+if (role === "h") {
+const pa = compPos(p), pb = compPos(x);
+if (pa.fam !== pb.fam) dist += (["IF","MI","CB"].includes(pa.fam) && ["IF","MI","CB"].includes(pb.fam)) || pa.fam === "UT" || pb.fam === "UT" ? 1.5 : 3;
+else notes.push("같은 수비 위치군");
+dist += Math.abs(pa.val - pb.val) * 0.3;
+}
+const ba = compBio(p), bb = compBio(x);
+const side = role === "h" ? "bats" : "throws";
+if (ba?.[side] && bb?.[side]) {
+if (ba[side] === bb[side]) notes.push(role === "h" ? ({L:"좌타",R:"우타",S:"양타"}[ba[side]]) : ({L:"좌완",R:"우완"}[ba[side]]));
+else dist += role === "h" ? 1.5 : 3;
+}
+if (finite(ba?.hcm) && finite(bb?.hcm)) {
+const bodyGap = Math.abs(ba.hcm - bb.hcm) / 5 + (finite(ba.kg) && finite(bb.kg) ? Math.abs(ba.kg - bb.kg) / 8 : 0);
+dist += Math.min(3,bodyGap * 0.6);
+if (bodyGap < 1.2) notes.push("비슷한 체격");
+}
+if (finite(p.age) && finite(x.age) && p.league !== "hs" && x.league !== "hs") dist += Math.min(3,Math.abs(p.age - x.age) * 0.25);
+return {dist,shared,notes};
 }
 function similarPlayers(p,role) {
 const leagues = (p.league === "hs" ? ["hs"] : []).concat(["kbo","npb","mlb"]);
 const sp = role === "p" ? isStarter(p.p) : null;
-const me = simVector(p,role);
-const grp = role === "h" ? simGroup(p) : null;
 const out = {};
 leagues.forEach(l => {
-const ranked = simPool(l,role,sp).filter(x => x.id !== p.id).map(x => {
-const v = simVector(x,role);
-let d = 0, w = 0;
-SIM[role].forEach(([,,wt],i) => {
-if (finite(me[i]) && finite(v[i])) { d += wt * (me[i] - v[i]) ** 2; w += wt; }
-});
-if (!w) return null;
-let dist = Math.sqrt(d / w);
-if (role === "h") {
-const g = simGroup(x);
-if (g !== grp) dist += (g === "IF" || grp === "IF") && ["3B","MI","CB","IF"].includes(g) && ["3B","MI","CB","IF"].includes(grp) ? 4 : g === "UT" || grp === "UT" ? 6 : 12;
-}
-const shared = SIM[role].map(([,label],i) => ({label,i})).filter(({i}) => finite(me[i]) && finite(v[i]) && Math.abs(me[i] - v[i]) <= 12 && Math.min(me[i],v[i]) >= 60).map(x => x.label);
-return {x,score:Math.max(0,Math.round(100 - dist * 1.6)),shared};
-}).filter(Boolean).sort((a,b) => b.score - a.score || (b.x.war - a.x.war));
-out[l] = ranked.slice(0,3);
+out[l] = compPool(l,role,sp).filter(x => x.id !== p.id).map(x => {
+const r = compDistance(p,x,role);
+return r && {x,score:Math.max(0,Math.min(99,Math.round(100 - r.dist * 2.2))),shared:r.shared,notes:r.notes,arch:compArchetype(compTools(x,role),role)};
+}).filter(Boolean).sort((a,b) => b.score - a.score || b.x.war - a.x.war).slice(0,3);
 });
 return out;
+}
+function toolBar(t,role) {
+if (!t) return "";
+return `<div class="tool-row">${COMP[role === "h" ? "hit" : "pit"].filter(([k]) => finite(t[k])).map(([k,label]) => `<span class="tool"><small>${esc(label)}</small><b class="num">${t[k]}</b></span>`).join("")}</div>`;
 }
 function similarSection(p,role) {
 if (!p[role]) return "";
 const sims = similarPlayers(p,role);
+const me = compTools(p,role);
 const kind = role === "h" ? (PN[positions(p.h.pos)[0]] || "야수") : `${isStarter(p.p) ? "선발" : "구원"} 투수`;
+const leagues = (p.league === "hs" ? ["hs"] : []).concat(["kbo","npb","mlb"]);
 const col = l => {
 const a = sims[l] || [];
 return `<section class="card sim-col">
-<div class="card-title"><h3>${esc(leagueName(l))}</h3><span class="pill">상위 ${role === "h" ? SIM_POOL.h : isStarter(p.p) ? SIM_POOL.SP : SIM_POOL.RP}명 중</span></div>
-${a.length ? `<ol class="sim-list">${a.map(({x,score,shared}) => `<li>
+<div class="card-title"><h3>${esc(leagueName(l))}</h3><span class="pill">상위 ${role === "h" ? COMP.pool.h : isStarter(p.p) ? COMP.pool.SP : COMP.pool.RP}명 중</span></div>
+${a.length ? `<ol class="sim-list">${a.map(({x,score,shared,notes,arch}) => `<li>
 <div class="row spread"><span>${logo(teamOf(x.league,x.team))} ${playerLink(x)}</span><span class="sim-score num" title="유사도">${score}</span></div>
-<small class="muted">${esc(teamOf(x.league,x.team).ko)} · ${esc(posText(x))} · ${warLabel(x.league)} ${fmt(x.war,1)}</small>
-<small class="sim-why">${shared.length ? "닮은 점: " + esc(shared.slice(0,3).join(" · ")) : "기록 분포가 가장 가까움"} · <a class="text-link" href="#compare-${esc(p.id)}-vs-${esc(x.id)}">비교</a></small>
+<small class="muted">${esc(teamOf(x.league,x.team).ko)} · ${esc(posText(x))} · ${esc(arch)}</small>
+<small class="sim-why">${shared.length ? "닮은 툴: " + esc(shared.slice(0,3).join(" · ")) : "툴 분포가 가장 가까움"}${notes.length ? " · " + esc(notes.slice(0,2).join(" · ")) : ""} · <a class="text-link" href="#compare-${esc(p.id)}-vs-${esc(x.id)}">비교</a></small>
 </li>`).join("")}</ol>` : empty(`${leagueName(l)}에는 비교할 만한 상위권 ${kind}가 아직 없습니다.`)}
 </section>`;
 };
-const leagues = (p.league === "hs" ? ["hs"] : []).concat(["kbo","npb","mlb"]);
 return `<section class="section">
-<div class="section-head"><h2>유사 선수</h2><span class="muted small">${esc(kind)} · 리그별 상위권에서 기록 성향이 가장 닮은 3명</span></div>
+<div class="section-head"><h2>유사 선수</h2><span class="muted small">${esc(compArchetype(me,role))} · 리그별 상위권에서 툴 구성이 가장 닮은 3명</span></div>
+<div class="card sim-tools"><div class="row spread"><strong>${esc(p.name)}의 툴 등급</strong><small class="muted">20-80 스카우팅 스케일 · 리그 평균 50</small></div>${toolBar(me,role)}</div>
 <div class="sim-grid${leagues.length === 4 ? " four" : ""}">${leagues.map(col).join("")}</div>
-${note("유사도는 각 지표의 리그 내 백분위 거리로 계산합니다(100에 가까울수록 닮음). 리그 수준 차이는 백분위로 맞췄고, 타자는 수비 위치가 다르면 감점합니다. 기록 성향이 닮았다는 뜻이지 실력이 같다는 뜻은 아닙니다.")}
+${note("스카우트가 쓰는 20-80 등급으로 각 툴을 리그 안에서 환산한 뒤, 툴 구성·수비 위치·투타·체격·나이가 가까운 순으로 골랐습니다. 비율 기록은 표본이 작으면 리그 평균 쪽으로 보정합니다. 유사도는 100에 가까울수록 닮았다는 뜻이며, 같은 실력이라는 뜻은 아닙니다.")}
 </section>`;
 }
-
 
 /* ---------- 홈 KPI 줄 ---------- */
 function homeKpis(l) {
