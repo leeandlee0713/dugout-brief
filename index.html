@@ -3772,7 +3772,7 @@ return out;
 function similarSection(p,role) {
 if (!p[role]) return "";
 const sims = similarPlayers(p,role);
-const kind = role === "h" ? `${PN[positions(p.h.pos)[0]] || "야수"} 타자` : `${isStarter(p.p) ? "선발" : "구원"} 투수`;
+const kind = role === "h" ? (PN[positions(p.h.pos)[0]] || "야수") : `${isStarter(p.p) ? "선발" : "구원"} 투수`;
 const col = l => {
 const a = sims[l] || [];
 return `<section class="card sim-col">
