@@ -95,7 +95,7 @@ export async function updateNews({ pool, prev }) {
       (pool.latestAt ||= {})[lg] = NOW;
       out[lg + "_latestAt"] = kstISO;
     } else {
-      out[lg + "_latest"] = prev[lg + "_latest"];
+      out[lg + "_latest"] = (prev[lg + "_latest"] || []).filter(x => !OFFTOPIC.test(x.title));
       out[lg + "_latestAt"] = prev[lg + "_latestAt"];
     }
     if (out[lg + "_today"].length < 5 && prev?.[lg + "_today"]) out[lg + "_today"] = prev[lg + "_today"];
