@@ -1,0 +1,29 @@
+name: mlb-names
+on:
+  schedule:
+    - cron: "23 18 * * 0"   # 매주 월요일 03:23 (KST)
+  workflow_dispatch:
+permissions:
+  contents: write
+concurrency:
+  group: update-data
+  cancel-in-progress: false
+jobs:
+  names:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: 위키데이터 한국어 표기 대조
+        run: node scripts/mlb-names.mjs | tee -a "$GITHUB_STEP_SUMMARY"
+      - name: Commit
+        run: |
+          git config user.name "dugout-bot"
+          git config user.email "dugout-bot@users.noreply.github.com"
+          git add data/names_mlb.json
+          git diff --cached --quiet && exit 0
+          git commit -m "data: MLB 한국어 표기 대조 $(date -u +%F)"
+          git push || (git pull --rebase && git push)

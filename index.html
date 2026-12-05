@@ -446,7 +446,7 @@ hr.thin{border:0;border-top:1px dashed var(--line);margin:6px 0}
 <p>KBO 타자: AVG=H/AB, OBP=(H+BB+HBP)/(AB+BB+HBP+SF), SLG=(1B+2×2B+3×3B+4×HR)/AB. wOBA=(0.69×BB+0.72×HBP+0.89×1B+1.27×2B+1.62×3B+2.10×HR)/(AB+BB+HBP+SF). 리그 wOBA는 전체 합계로 계산합니다. wRAA=(wOBA−리그 wOBA)/1.2×PA, 추정 wRC+=100×(wRAA/PA+0.12)/0.12.</p>
 <p>KBO 타자 추정 WAR=(wRAA+포지션 보정×PA/600+20×PA/600)/10. 600타석당 포지션 보정은 포수 +12.5, 유격수 +7.5, 2루수·3루수·중견수 +2.5, 좌익수·우익수 −7.5, 1루수 −12.5, 지명타자 −17.5런입니다. 복수 포지션은 첫 번째 식별 가능 포지션을 적용하며, 미분류 포지션은 0런을 적용합니다. 실제 수비·주루 기여는 별도로 반영하지 않습니다.</p>
 <p>KBO 투수: ERA=ER×9/IP, WHIP=(H+BB)/IP, K/9=SO×9/IP. FIP=(13×HR+3×(BB+HBP)−2×SO)/IP+C. C는 입력된 전체 투수의 리그 ERA와 리그 FIP가 일치하도록 보정합니다. 추정 WAR는 선발((리그 ERA+1.0−FIP)×IP/9)/9.5, 구원((리그 ERA+0.6−FIP)×IP/9)/9.5입니다. 선발은 G&gt;0이고 GS≥G/2인 투수입니다.</p>
-<p>MLB WAR·wRC+·FIP는 제공된 값을 사용합니다. MLB 이닝 185.1은 185⅓이닝, KBO 이닝 162.333은 약 162⅓이닝으로 해석하고 화면에는 아웃카운트에 맞춰 표기합니다. KBO 팀 OPS는 원시 기록을 합산해 계산하며, MLB 팀 OPS는 타석 가중 평균인 근사값입니다. MLB 팀 ERA는 이닝 가중 평균입니다.</p>
+<p>MLB WAR·wRC+·FIP는 제공된 값을 사용합니다. MLB 이닝 185.1은 185 1/3이닝, KBO 이닝 162.333은 약 162 1/3이닝으로 해석하고 화면에는 아웃카운트에 맞춰 표기합니다. KBO 팀 OPS는 원시 기록을 합산해 계산하며, MLB 팀 OPS는 타석 가중 평균인 근사값입니다. MLB 팀 ERA는 이닝 가중 평균입니다.</p>
 <p>티어는 투타 통합 WAR 순위 기준입니다. 리그 상위 4%(인원수 올림)는 리그 최상위권(고교 상위권), 그다음 팀 내 1·2위이면서 WAR≥2는 팀 핵심, 그다음 PA≥350 또는 GS≥15 또는 구원 G≥45는 주전, 나머지는 출전 기록이 적은 선수로 분류합니다. 고교 주전 기준은 40타석·선발 추정 4경기·구원 8경기입니다. 동률은 선수 식별자 순으로 구분합니다. 투타 겸업 선수는 타격·투구 WAR를 합산합니다. 분류는 기록에 따른 참고값으로, 실제 대표팀 선발이나 구단 내 보직을 뜻하지 않습니다.</p>
 <p>모든 순위와 상위 % 비교는 수집된 선수만을 기준으로 합니다. 홈의 기간 선택은 브리핑과 주목할 선수 목록에만 적용되며 선수 순위는 시즌 누적입니다. 규정 타석은 KBO 446·NPB 443·MLB 502, 규정 이닝은 KBO 144·NPB 143·MLB 162입니다. 고교야구는 대회마다 경기 수가 달라 40타석·20이닝을 사이트의 비교 기준으로 사용하며 공식 규정 기록과는 다릅니다. 누락된 파일이나 선수는 계산 범위를 축소합니다.</p>
 </details>
@@ -489,7 +489,7 @@ maximumFractionDigits:d
 })
 : "—";
 
-const rate = v => finite(v) ? v.toFixed(3).replace(/^0/,"") : "—";
+const rate = v => finite(v) ? v.toFixed(3) : "—";
 const LEAGUES = ["kbo","hs","mlb","npb"];
 const LCFG = {
 kbo:{name:"KBO",full:"KBO 리그",qPA:446,qIP:144,elite:"리그 최상위권",regPA:350,regGS:15,regG:45,prospect:true},
@@ -584,11 +584,12 @@ const FILES = [
 "profile_meta.json",
 "contracts.json",
 "names_mlb.json",
+"team_reviews.json",
 "drafts.json",
 "draft_mlb.json",
 "prospects.json"
 ];
-const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","names_mlb.json","drafts.json","draft_mlb.json","prospects.json"]);
+const OPTIONAL = new Set(["npb_hit.txt","npb_pit.txt","hs_hit.txt","hs_pit.txt","hs_details.json","hs_games.json","editorial.json","profile_meta.json","contracts.json","names_mlb.json","team_reviews.json","drafts.json","draft_mlb.json","prospects.json"]);
 
 const SCHEMA = {
 mlb_hit:"name team pos age PA AVG OPS HR RBI SB wRCplus WAR",
@@ -750,7 +751,7 @@ Math.abs(x * 3 - Math.round(x * 3)) < .02
 function innings(outs) {
 if (!finite(outs)) return "—";
 return String(Math.floor(outs / 3)) +
-(["","⅓","⅔"][outs % 3] || "");
+(outs % 3 ? " " + (outs % 3) + "/3" : "");
 }
 
 function parseRows(text,type) {
@@ -1057,6 +1058,7 @@ db.draftMlb=data["draft_mlb.json"]||null;
 db.prospects=data["prospects.json"]||{};
 db.profileMeta=data["profile_meta.json"]||{};
 db.contracts=data["contracts.json"]||{};
+db.teamReviews=data["team_reviews.json"]||{};
 db.hsDetails=data["hs_details.json"]||{};
 db.hsGames=Array.isArray(data["hs_games.json"])?data["hs_games.json"]:[];
 buildGlossary(data["glossary.json"]);
@@ -1139,7 +1141,7 @@ map.forEach(p => {
 if (l === "kbo") attachDetail(p,data);
 if (l === "mlb") {
 const nm = data["names_mlb.json"]?.players?.[p.name];
-const ko = nm?.wikidata || nm?.ko;
+const ko = nm?.ko || nm?.wikidata;
 if (ko) {
 p.en = p.name;
 p.name = ko;
@@ -1647,7 +1649,7 @@ return `
 <td class="num">${fmt(t.l)}</td>
 <td class="num">${fmt(l !== "mlb" ? t.d : t.rd)}</td>
 <td class="num">${rate(t.pct)}</td>
-<td class="num">${i === 0 ? "—" : fmt(gb,1)}</td>
+<td class="num">${i === 0 ? "0" : finite(gb) ? (Number.isInteger(gb) ? fmt(gb) : fmt(gb,1)) : "—"}</td>
 </tr>`;
 }).join("")}
 </tbody>
@@ -2357,6 +2359,15 @@ ${hs ? `<td class="num">${fmt(p.p.G)}</td>` : `<td class="num">${fmt(p.p.GS)}</t
 : empty("해당 투수 기록이 없습니다.");
 }
 
+function teamReview(l,t) {
+const r = l === "kbo" ? db.teamReviews?.teams?.[t.ab] : null;
+if (!r?.text) return "";
+return `<section class="card section">
+<div class="card-title"><h2>${esc(db.teamReviews.season || db.meta.season)} 시즌 총평</h2></div>
+<h3 class="intro-title">${esc(r.headline)}</h3>
+${introParas(r.text)}
+</section>`;
+}
 function renderTeam(l,ab) {
 const t = db.teams[l].find(t => t.ab === ab);
 if (!t) return notFound("팀을 찾을 수 없습니다.");
@@ -2425,6 +2436,7 @@ fmt(ps.filter(p => finite(p.age) && p.age <= 24).length),
 )}
 </div>
 
+${teamReview(l,t)}
 ${l === "hs" ? hsTeamRecord(t) : ""}
 <section class="card section">
 <div class="card-title">
@@ -2567,7 +2579,7 @@ return `
 <section class="section">
 <div class="section-head">
 <h2>전체 선수 기록</h2>
-<span class="muted small">${label}${esc(subLabel)} ${list.length}명 · WAR 내림차순</span>
+<span class="muted small">${label}${esc(subLabel)} ${list.length}명 · WAR 순</span>
 </div>
 <div class="roster-filters">
 ${tabs("roster-role",[["all","전체 " + ps.length],["pit","투수 " + pit.length],["hit","타자 " + hit.length]],r.role)}
@@ -2589,11 +2601,19 @@ function writtenIntro(p) {
 const e=db.editorial.players?.[editorialKey(p)];
 return db.editorial.season===db.meta.season && e && (!e.signature||e.signature===playerSignature(p)) ? e : null;
 }
+function kboText(t) {
+return String(t ?? "")
+.replace(/(\d+)\s*([⅓⅔])/g,(_,a,f) => a + " " + (f === "⅓" ? "1" : "2") + "/3")
+.replace(/(^|[^\d.,])\.(\d{3})(?!\d)/g,"$10.$2");
+}
 function fillWords(text,values) { return String(text||'').replace(/\{([A-Za-z]+)\}/g,(_,k)=>values[k]??'—'); }
 function templateText(p,key) {
 const h=p.h||{},q=p.p||{};
 const values={WAR:fmt(p.war,1),RANK:finite(p.rank)?fmt(p.rank):'—',warName:warLabel(p.league),scope:p.league==='hs'?'고교 전체':'리그',name:p.name,team:teamOf(p.league,p.team).ko,season:db.meta.season,PA:fmt(h.PA),AVG:rate(h.AVG),OPS:rate(h.OPS),HR:fmt(h.HR),SB:fmt(h.SB),IP:innings(q.outs),ERA:fmt(q.ERA,2),SO:fmt(q.SO),G:fmt(q.G),RBI:fmt(h.RBI),OBP:rate(h.OBP),SLG:rate(h.SLG),SV:fmt(q.SV),HLD:fmt(q.HLD),K9:fmt(divide((q.SO||0)*9,q.IP),2)};
 return fillWords(db.editorial.templates?.[key],values);
+}
+function isDataSource(x) {
+return /기록|드래프트 결과|지명 결과|Stats API|KBSA 대회|KBO 제공/.test(String(x?.label || ""));
 }
 function recordSources(p) {
 if(p.league==='hs')return [{label:'KBSA 공식 선수·팀 명단',url:'https://www.korea-baseball.com/info/team/team_player?club_idx='+p.team.slice(1)+'&season='+db.meta.season+'&kind_cd=31'},{label:'KBSA 대회 기록실',url:'https://www.korea-baseball.com/record/record/league_record?kind_cd=31&season='+db.meta.season}];
@@ -2716,7 +2736,7 @@ if (md) tags.push(`<span class="pill">${db.draftMlb.year} MLB 드래프트 전�
 return tags.length ? `<div class="intro-tags">${tags.join("")}</div>` : "";
 }
 function introParas(text) {
-return String(text || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => `<p class="intro-body">${esc(t)}</p>`).join("");
+return String(text || "").split(/\n\s*\n/).map(t => t.trim()).filter(Boolean).map(t => `<p class="intro-body">${esc(kboText(t))}</p>`).join("");
 }
 
 function detailCards(p,role) {
@@ -2855,7 +2875,7 @@ return `
 <table class="career">
 <thead><tr>${car.cols.map(c => `<th scope="col">${esc(c)}</th>`).join("")}</tr></thead>
 <tbody>${car.rows.map(row => `
-<tr class="${row[0] === "통산" ? "total" : ""}">${car.cols.map((c,i) => `<td>${esc(row[i] ?? "—")}</td>`).join("")}</tr>`).join("")}</tbody>
+<tr class="${row[0] === "통산" ? "total" : ""}">${car.cols.map((c,i) => `<td>${esc(kboText(row[i] ?? "—"))}</td>`).join("")}</tr>`).join("")}</tbody>
 </table>
 </div>`;
 }
@@ -3026,7 +3046,7 @@ db.editorial.ui?.scoreNote
 <h3 class="intro-title">${esc(introTitle(p))}</h3>
 ${introTags(p)}
 ${introParas(oneLine(p,role))}
-<details><summary>${esc(db.editorial.ui?.sources)}</summary><ul>${[...recordSources(p),...(writtenIntro(p)?.sources||[])].map(x=>`<li>${external(x.url,x.label)}</li>`).join("")}</ul></details>
+<details><summary>${esc(db.editorial.ui?.sources)}</summary><ul>${[...recordSources(p),...(writtenIntro(p)?.sources||[]).filter(isDataSource)].map(x=>`<li>${external(x.url,x.label)}</li>`).join("")}</ul></details>
 ${
 EST(p.league)
 ? `
@@ -3140,11 +3160,7 @@ sortable
 ? `
 <button type="button" data-action="sort" data-value="${key}">
 ${label}
-${
-state.search.sort === key
-? `<span class="small">${state.search.dir === 1 ? "오름" : "내림"}</span>`
-: ""
-}
+
 </button>`
 : label
 }
@@ -3547,7 +3563,7 @@ return `
 </header>
 
 <div class="card prose">
-${c.body ? markdown(c.body) : empty("본문이 제공되지 않았습니다.")}
+${c.body ? markdown(kboText(c.body)) : empty("본문이 제공되지 않았습니다.")}
 </div>
 
 ${

@@ -99,4 +99,7 @@ const first=curated[0],old=first.team;first.team='CHANGED';assert.equal(a.writte
   assert.deepEqual(ls,(p.league==='hs'?['hs']:[]).concat(['kbo','npb','mlb']),'sim leagues '+p.id);
   for(const l of ls){assert.ok(r[l].length<=3);for(const {x} of r[l]){assert.ok(x.id!==p.id&&x.league===l&&x[role],'sim pick '+p.id);if(p.league!=='hs')assert.ok(x.league!=='hs');sims++;}}}}
  assert.ok(sims>1000,'too few similar picks '+sims);}
+for(const tm of a.db.teams.kbo.filter(x=>x.hasMeta)){const h=a.renderTeam('kbo',tm.ab);assert.ok(h.includes('시즌 총평'),'team review '+tm.ab);}
+assert.ok(!a.renderTeam('mlb',a.db.teams.mlb[0].ab).includes('시즌 총평'));
+{const any=a.db.players.find(p=>p.league==='kbo'&&p.h&&p.h.PA>400);const h=a.renderPlayer(any.id);assert.ok(!/>\.\d{3}</.test(h),'KBO rate format');assert.ok(!/[⅓⅔]/.test(h),'KBO innings format');}
 console.log(JSON.stringify({ok:true,players:a.db.players.length,curated:curated.length,routesChecked:routes,coverage:analysis.coverage},null,2));
