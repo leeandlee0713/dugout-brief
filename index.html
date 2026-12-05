@@ -2017,6 +2017,8 @@ const NPB_DRAFT_TEAMS = ["T","G","DB","C","S","D","H","L","F","B","M","E"];
 const NPB_TEAM_JA = {T:"阪神",G:"巨人",DB:"DeNA",C:"広島",S:"ヤクルト",D:"中日",H:"ソフトバンク",L:"西武",F:"日本ハム",B:"オリックス",M:"ロッテ",E:"楽天"};
 const MLB_POS_KO = {P:"투수",RHP:"우완",LHP:"좌완",C:"포수","1B":"1루수","2B":"2루수","3B":"3루수",SS:"유격수",OF:"외야수",LF:"좌익수",CF:"중견수",RF:"우익수",IF:"내야수",INF:"내야수",DH:"지명타자",TWP:"투타겸업"};
 const GRADE_KO = {H:"정교함",P:"파워",R:"주루",A:"어깨",F:"수비",FB:"직구",CB:"커브",SL:"슬라이더",CH:"체인지업",CT:"커터",SPL:"스플리터",SI:"싱커",SW:"스위퍼",KN:"너클볼",CTL:"제구",OVR:"종합"};
+const ROUND_LABEL = {"PPI":"PPI(유망주 장려 지명)","CB-A":"경쟁균형 A라운드","CB-B":"경쟁균형 B라운드","SUP-2":"2라운드 보충 지명","2C":"2라운드 보상 지명","4C":"4라운드 보상 지명"};
+const roundLabel = r => ROUND_LABEL[r] || (/^\d+$/.test(r) ? r + "라운드" : r);
 const CLS_KO = {"HS SR":"고교 졸업반","HS JR":"고교 3학년","4YR SR":"4년제 대학 4학년","4YR JR":"4년제 대학 3학년","4YR SO":"4년제 대학 2학년","4YR FR":"4년제 대학 1학년","JC SO":"2년제 대학 2학년","JC FR":"2년제 대학 1학년","JC JR":"2년제 대학","4YR GR":"대학원생","NS":"기타"};
 const normName = s => String(s ?? "").normalize("NFKC").replace(/[\s·.\-']/g,"").toLowerCase();
 
@@ -2146,7 +2148,7 @@ function mlbDraftCard() {
  const row = x => {
   const t = teamOf("mlb",x.t);
   const diff = x.rank && x.n ? x.rank - x.n : null;
-  return `<tr><td>${fmt(x.n)}</td><td class="left">${esc(x.rl || (x.r + "R"))}</td><td class="left">${esc(t.ko || x.t)}</td><td class="left"><span class="player-name">${esc(x.name)}</span><br><small class="muted">${esc(x.school)}${x.cls ? " · " + esc(CLS_KO[x.cls] || x.cls) : ""}</small></td><td class="left">${esc(MLB_POS_KO[x.pos] || x.pos)}</td><td>${x.rank ? fmt(x.rank) : "순위 밖"}</td><td>${diff === null ? "—" : diff > 0 ? "+" + diff : diff}</td><td>${x.bonus ? "$" + (x.bonus/1e6).toFixed(2) + "M" : "—"}</td></tr>`;
+  return `<tr><td>${fmt(x.n)}</td><td class="left">${esc(roundLabel(x.r))}</td><td class="left">${esc(t.ko || x.t)}</td><td class="left"><span class="player-name">${esc(x.name)}</span><br><small class="muted">${esc(x.school)}${x.cls ? " · " + esc(CLS_KO[x.cls] || x.cls) : ""}</small></td><td class="left">${esc(MLB_POS_KO[x.pos] || x.pos)}</td><td>${x.rank ? fmt(x.rank) : "순위 밖"}</td><td>${diff === null ? "—" : diff > 0 ? "+" + diff : diff}</td><td>${x.bonus ? "$" + (x.bonus/1e6).toFixed(2) + "M" : "—"}</td></tr>`;
  };
  const table = rows => `<div class="table-wrap" tabindex="0"><table><thead><tr><th>순번</th><th class="left">라운드</th><th class="left">구단</th><th class="left">선수 · 출신</th><th class="left">포지션</th><th>파이프라인 순위</th><th>순위−순번</th><th>계약금</th></tr></thead><tbody>${rows.map(row).join("")}</tbody></table></div>`;
  const roundsOrder = [...new Set(m.picks.map(x => x.r))];
@@ -2160,7 +2162,7 @@ ${note("파이프라인 순위는 지명 전 MLB Pipeline 드래프트 유망주
 <details class="detail-box"><summary><strong>전체 ${m.picks.length}명 라운드별 보기</strong><span class="detail-btn">상세</span></summary>
 <div style="padding:0 14px 14px">${roundsOrder.filter(r => r !== "1").map(r => {
  const rs = m.picks.filter(x => x.r === r);
- return `<details class="section"><summary>${esc(rs[0].rl || r + "라운드")} · ${rs.length}명</summary>${table(rs)}</details>`;
+ return `<details class="section"><summary>${esc(roundLabel(r))} · ${rs.length}명</summary>${table(rs)}</details>`;
 }).join("")}</div></details>
 ${mlbDraftAnalysis(m)}
 ${draftSources([...(d?.sources || []),{label:m.sourceLabel,url:m.source}])}
