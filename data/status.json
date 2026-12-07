@@ -1,14 +1,14 @@
 {
- "checked": "2026-12-08T02:08+09:00",
+ "checked": "2026-12-08T05:59+09:00",
  "season": 2026,
  "ok": {
-  "kbo": "236 hitters, 229 pitchers, post 4 (80s)",
+  "kbo": "236 hitters, 229 pitchers, post 4 (65s)",
   "profiles": "465 verified profiles (0s)",
   "mlb": "420 hitters, 330 pitchers, post 11 (4s)",
   "npb": "333 hitters, 306 pitchers (10s)",
   "hs": "skipped (runs every 3h) (0s)",
   "draft": "kept 613 picks (0s)",
-  "news": "kbo_today:30 kbo_week:40 kbo_month:30 kbo_latest:20 hs_today:6 hs_week:14 hs_month:18 hs_latest:3 mlb_today:30 mlb_week:40 mlb_month:30 mlb_latest:12 npb_today:27 npb_week:40 npb_month:30 npb_latest:9 (18s)"
+  "news": "kbo_today:30 kbo_week:40 kbo_month:30 kbo_latest:20 hs_today:6 hs_week:14 hs_month:18 hs_latest:3 mlb_today:30 mlb_week:40 mlb_month:30 mlb_latest:12 npb_today:28 npb_week:40 npb_month:30 npb_latest:9 (42s)"
  },
  "errors": {},
  "changed": true
