@@ -189,7 +189,7 @@ Brett Baty|NYM|3B|27|473|.238|.685|11|56|5|92|1.1
 Francisco Lindor|NYM|SS|33|469|.225|.732|21|49|3|105|2.2
 Francisco Alvarez|NYM|C|25|420|.233|.710|16|43|0|99|1.4
 Jared Young|NYM|1B|31|342|.266|.759|9|39|3|111|1.0
-Mark Vientos|NYM|1B|26|295|.212|.652|13|41|0|78|-1.1
+Mark Vientos|NYM|1B|27|295|.212|.652|13|41|0|78|-1.1
 Luis Torrens|NYM|C|30|281|.235|.691|9|41|1|92|2.1
 Jorge Polanco|NYM|DH|33|145|.148|.431|2|6|0|20|-1.4
 MJ Melendez|NYM|DH|28|144|.192|.665|4|11|0|91|0.1
