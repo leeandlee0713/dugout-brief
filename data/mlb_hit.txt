@@ -257,7 +257,7 @@ Bryce Eldridge|SF|DH|22|448|.269|.825|17|57|1|131|1.8
 Casey Schmitt|SF|LF|27|409|.271|.784|21|55|9|114|1.9
 Drew Gilbert|SF|CF|26|393|.238|.724|11|43|3|104|1.7
 Matt Chapman|SF|3B|33|352|.235|.692|7|42|0|96|1.3
-Marcelo Mayer|SF|3B|23|245|.209|.570|3|22|3|59|-0.2
+Marcelo Mayer|SF|3B|24|245|.209|.570|3|22|3|59|-0.2
 Christian Koss|SF|SS|28|221|.217|.562|4|12|5|58|0.0
 Jonah Cox|SF|CF|25|169|.252|.682|4|16|16|91|0.6
 Drew Cavanaugh|SF|C|24|166|.229|.607|1|12|1|77|0.1
@@ -332,7 +332,7 @@ Ryan Jeffers|MIN|C|29|369|.256|.814|14|56|1|128|2.6
 Austin Martin|MIN|LF|27|358|.228|.656|3|24|12|92|0.9
 Ryan Kreidler|MIN|SS|29|267|.218|.665|8|29|4|85|0.6
 Tristan Gray|MIN|SS|30|188|.225|.591|4|29|2|63|-0.3
-Matt Wallner|MIN|RF|28|135|.167|.551|4|10|0|57|-0.8
+Matt Wallner|MIN|RF|29|135|.167|.551|4|10|0|57|-0.8
 Kaelen Culpepper|MIN|SS|23|128|.274|.721|3|11|1|104|0.8
 Kyle Schwarber|PHI|DH|33|701|.232|.857|45|97|3|130|2.9
 Trea Turner|PHI|SS|33|700|.242|.675|19|58|21|83|1.1
