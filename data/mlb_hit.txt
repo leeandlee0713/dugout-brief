@@ -273,7 +273,7 @@ Nathan Church|STL|CF|26|470|.247|.654|10|50|10|81|0.4
 José Fermín|STL|LF|27|370|.248|.664|6|41|8|86|0.3
 Nolan Gorman|STL|3B|26|302|.184|.580|9|33|0|62|-0.5
 Pedro Pagés|STL|C|28|211|.217|.587|4|12|2|65|0.6
-Blaze Jordan|STL|3B|23|199|.247|.658|3|28|0|79|0.1
+Blaze Jordan|STL|3B|24|199|.247|.658|3|28|0|79|0.1
 Victor Scott II|STL|CF|25|195|.193|.523|2|9|12|51|-0.3
 Bryan Torres|STL|LF|29|189|.229|.640|4|19|2|82|0.1
 Thomas Saggese|STL|SS|24|180|.235|.646|4|14|4|80|0.3
