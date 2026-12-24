@@ -405,7 +405,7 @@ Aaron Judge|NYY|RF|34|285|.241|.871|18|41|5|140|2.0
 Anthony Volpe|NYY|SS|25|246|.245|.657|2|28|12|88|1.4
 Amed Rosario|NYY|3B|31|244|.238|.684|10|34|3|88|-0.2
 Brice Turang|MIL|2B|27|680|.268|.816|21|100|19|127|5.9
-William Contreras|MIL|C|28|640|.270|.758|18|94|1|109|3.0
+William Contreras|MIL|C|29|640|.270|.758|18|94|1|109|3.0
 Jake Bauers|MIL|1B|31|578|.266|.873|26|86|11|143|3.6
 Jackson Chourio|MIL|LF|22|573|.291|.838|25|75|23|130|4.6
 Garrett Mitchell|MIL|CF|28|531|.262|.770|11|65|14|116|3.1
