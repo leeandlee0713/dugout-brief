@@ -222,7 +222,7 @@ Esmerlyn Valdez|PIT|RF|22|287|.232|.855|17|47|0|130|1.4
 Marcell Ozuna|PIT|DH|36|280|.203|.613|8|29|0|68|-1.0
 Jacob Gonzalez|PIT|SS|24|227|.220|.638|7|31|2|75|-0.1
 Rafael Flores Jr.|PIT|C|26|163|.264|.858|11|25|0|130|1.2
-Fernando Tatis Jr.|SD|RF|27|704|.289|.828|25|83|38|131|5.4
+Fernando Tatis Jr.|SD|RF|28|704|.289|.828|25|83|38|131|5.4
 Manny Machado|SD|3B|34|677|.217|.710|30|91|5|98|2.4
 Jackson Merrill|SD|CF|23|664|.254|.743|26|87|27|105|4.2
 Xander Bogaerts|SD|SS|34|606|.231|.676|13|57|22|95|2.6
@@ -379,7 +379,7 @@ Jake Rogers|CWS|C|31|171|.161|.563|4|14|1|62|0.1
 Otto Lopez|MIA|SS|28|687|.305|.786|11|71|34|115|5.9
 Jakob Marsee|MIA|CF|25|616|.231|.707|11|41|23|100|2.5
 Xavier Edwards|MIA|2B|27|595|.280|.731|6|52|21|103|2.3
-Kyle Stowers|MIA|1B|28|512|.239|.790|21|65|1|114|1.6
+Kyle Stowers|MIA|1B|29|512|.239|.790|21|65|1|114|1.6
 Heriberto Hernández|MIA|LF|27|505|.228|.755|25|67|13|106|1.7
 Javier Sanoja|MIA|3B|24|490|.295|.791|11|69|11|115|2.9
 Joe Mack|MIA|C|24|330|.234|.685|14|52|0|86|2.2
